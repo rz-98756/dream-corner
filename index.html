@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, apple-mobile-web-app-capable=yes">
+  <title>✦ 梦角传讯</title>
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi5qKm6KeS5Lyg6K6vIiwic2hvcnRfbmFtZSI6IuaipuinkuS8oOiuiiIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZjRmM2YwIiwidGhlbWVfY29sb3IiOiIjMmMyYzJlIiwiaWNvbnMiOltdfQ==">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root { --bg-page:#f4f3f0; --bg-phone:#ffffff; --bg-chat:#fafaf8; --bubble-left:#ffffff; --bubble-right:#1c1c1e; --bubble-left-border:#e8e7e4; --bubble-right-text:#ffffff; --text-primary:#1c1c1e; --text-secondary:#6e6e73; --accent:#2c2c2e; --border-light:#e0e0dc; --radius-lg:18px; --font-chat:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif; --transition:0.2s; --base-font-size:13px; --font-weight:400; --text-color:#1c1c1e; --bg-solid:#f4f3f0; --msg-gap:8px; --avatar-shape:50%; --bubble-left-radius:18px; --bubble-right-radius:18px; }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { background:var(--bg-solid); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:var(--font-chat); margin:0; padding:0; color:var(--text-color); font-weight:var(--font-weight); font-size:var(--base-font-size); }
+    .splash-screen { position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg-solid); z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 0.6s; }
+    .splash-screen.hide { opacity:0; visibility:hidden; pointer-events:none; }
+    .splash-icon { font-size:52px; animation:float 3s infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+    .phone-frame { width:100%; height:100vh; background:var(--bg-phone); display:flex; flex-direction:column; position:relative; overflow:hidden; border-radius:0; padding:0; max-width:100%; }
+    .status-bar { display:flex; justify-content:space-between; padding:12px 20px 6px; font-size:11px; font-weight:600; background:rgba(255,255,255,0.9); backdrop-filter:blur(12px); z-index:10; color:var(--text-primary); }
+    .chat-header { display:flex; align-items:center; padding:10px 16px; background:rgba(255,255,255,0.9); backdrop-filter:blur(12px); border-bottom:0.5px solid rgba(0,0,0,0.05); gap:10px; z-index:10; }
+    .chat-header-avatar { width:38px; height:38px; border-radius:var(--avatar-shape); background:#f0f0ee; display:flex; align-items:center; justify-content:center; font-size:20px; background-size:cover; background-position:center; cursor:pointer; position:relative; flex-shrink:0; }
+    .mood-dot { width:10px; height:10px; border-radius:50%; position:absolute; bottom:0; right:0; border:2px solid #fff; }
+    .mood-dot.sunny{background:#f5a623;} .mood-dot.night{background:#5b6abf;} .mood-dot.chill{background:#7ed321;}
+    .chat-header-info{flex:1; cursor:pointer; min-width:0;}
+    .chat-header-name{font-weight:650; font-size:16px; color:var(--text-primary);}
+    .header-mood{font-size:11px; color:var(--text-secondary); margin-top:2px;}
+    .typing-indicator-header{font-size:10px; color:#4a4a4e; animation:pulse 0.9s infinite; display:none;}
+    @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.4;}}
+    .btn-menu{width:32px; height:32px; border-radius:50%; border:none; background:transparent; cursor:pointer; font-size:20px; color:var(--text-secondary); display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:11;}
+    .chat-messages{flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:var(--msg-gap); background:var(--bg-chat); background-size:cover; background-position:center; background-repeat:no-repeat;}
+    .message-row{display:flex; gap:8px; animation:msgIn 0.3s; align-items:flex-end;}
+    .message-row.left{flex-direction:row; padding-right:50px;} .message-row.right{flex-direction:row-reverse; padding-left:50px;}
+    @keyframes msgIn{from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);}}
+    .msg-avatar{width:30px; height:30px; border-radius:var(--avatar-shape); background:#f0f0ee; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; background-size:cover; background-position:center; cursor:pointer;}
+    .bubble-wrap{position:relative; max-width:100%; display:flex; flex-direction:row; align-items:flex-end; gap:6px;}
+    .bubble{padding:9px 13px; border-radius:var(--bubble-left-radius); font-size:var(--base-font-size); line-height:1.5; word-break:break-word; cursor:pointer;}
+    .message-row.left .bubble{background:var(--bubble-left); border:1px solid var(--bubble-left-border); color:var(--text-primary);}
+    .message-row.right .bubble{background:var(--bubble-right); color:var(--bubble-right-text);}
+    .bubble-img{max-width:200px; max-height:200px; border-radius:12px; cursor:pointer; display:block;}
+    .bubble-actions{position:absolute; top:-24px; right:0; display:flex; gap:4px; opacity:0; transition:opacity 0.2s; z-index:5;}
+    .bubble-wrap:hover .bubble-actions{opacity:1;}
+    .bubble-actions button{width:22px; height:22px; border-radius:50%; border:1px solid #d1d1d6; background:#fff; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-secondary);}
+    .read-status{font-size:10px; color:#8e8e93; white-space:nowrap; opacity:0; transition:opacity 0.4s;}
+    .read-status.show{opacity:1;}
+    .system-msg{text-align:center; font-size:11px; color:var(--text-secondary); padding:4px; opacity:0.8;}
+    .quote-preview{background:#f0f0ee; border-radius:8px; padding:6px 10px; font-size:11px; margin-bottom:4px; display:none; align-items:center; gap:6px;}
+    .quote-preview .quote-close{cursor:pointer; margin-left:auto;}
+    .input-area{background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); padding:10px 12px; border-top:0.5px solid rgba(0,0,0,0.05); z-index:10;}
+    .input-row{display:flex; gap:8px; align-items:flex-end;}
+    .input-area textarea{flex:1; resize:none; border:1.5px solid #e5e5e0; border-radius:20px; padding:10px 14px; font-size:var(--base-font-size); font-family:var(--font-chat); min-height:38px; max-height:80px; background:#fff; outline:none; color:var(--text-color); font-weight:var(--font-weight);}
+    .btn-plus{width:38px; height:38px; border-radius:50%; border:1.5px solid #e5e5e0; background:#fff; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+    .btn-send{width:38px; height:38px; border-radius:50%; border:none; background:var(--accent); color:#fff; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+    .call-bar{background:#f0f0ee; border-radius:12px; padding:8px 14px; display:none; align-items:center; gap:10px;}
+    .call-bar .call-timer{font-size:12px; font-weight:600;}
+    .call-fullscreen{position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); z-index:500; display:none; flex-direction:column; align-items:center; justify-content:center; color:#fff;}
+    .call-fullscreen .call-avatar-big{width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:44px; animation:callPulse 2s ease-in-out infinite; box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+    @keyframes callPulse{0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.06);opacity:0.85;}}
+    .call-fullscreen .call-name{font-size:22px; font-weight:500; margin-top:20px; letter-spacing:2px;}
+    .call-fullscreen .call-hint{font-size:13px; opacity:0.6; margin-top:8px; font-weight:300;}
+    .call-fullscreen .call-actions{display:flex; gap:50px; margin-top:40px; justify-content:center;}
+    .call-btn{width:68px; height:68px; border-radius:50%; border:3px solid rgba(255,255,255,0.5); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11px; font-weight:500; transition:all 0.2s; background:transparent; color:#fff;}
+    .call-btn:active{transform:scale(0.93);}
+    .call-btn.accept{background:#4caf50; border-color:rgba(255,255,255,0.6);}
+    .call-btn.reject{background:#f44336; border-color:rgba(255,255,255,0.6);}
+    .call-btn .call-btn-icon{font-size:20px;}
+    .modal-overlay{position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); backdrop-filter:blur(8px); z-index:200; display:none; align-items:center; justify-content:center;}
+    .modal{background:#fff; border-radius:24px; padding:24px; width:90%; max-width:400px; max-height:80vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,0.2); animation:modalIn 0.3s ease;}
+    @keyframes modalIn{from{opacity:0;transform:scale(0.95);} to{opacity:1;transform:scale(1);}}
+    .menu-sheet{background:#fff; border-radius:24px 24px 0 0; width:100%; max-width:100%; padding:24px 20px; max-height:85vh; overflow-y:auto;}
+    .tool-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;}
+    .tool-btn{padding:14px 6px; border-radius:14px; border:1px solid var(--border-light); background:#fff; cursor:pointer; font-size:11px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px;}
+    .tool-btn .icon{font-size:22px;}
+    .toggle-row{display:flex; align-items:center; justify-content:space-between; margin:6px 0; font-size:11px;}
+    .toggle-switch{width:40px; height:22px; background:#d1d1d6; border-radius:22px; cursor:pointer; position:relative;}
+    .toggle-switch.active{background:var(--accent);}
+    .toggle-switch::after{content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; background:#fff; border-radius:50%; transition:0.2s;}
+    .toggle-switch.active::after{left:20px;}
+    .btn-sm{padding:7px 12px; border-radius:10px; border:1px solid var(--border-light); background:#fff; cursor:pointer; font-size:11px;}
+    .btn-primary{background:var(--accent); color:#fff; border:none;}
+    .toast{position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:#1c1c1e; color:#fff; padding:10px 22px; border-radius:20px; font-size:12px; z-index:300; pointer-events:none;}
+    .letter-paper{background:repeating-linear-gradient(#fafaf5,#fafaf5 27px,#e8e4d8 28px); border:1px solid #e0dcd5; border-radius:12px; padding:20px 24px; min-height:180px; font-family:var(--font-chat); line-height:28px; width:100%; font-size:var(--base-font-size); outline:none;}
+    .nudge-btn{display:inline-block; padding:7px 12px; margin:3px; background:#fafaf8; border:1px solid #e0e0dc; border-radius:18px; font-size:11px; cursor:pointer; position:relative;}
+    .nudge-btn .nudge-del{position:absolute; top:-6px; right:-6px; width:16px; height:16px; background:#ff3b30; color:#fff; border-radius:50%; font-size:10px; display:none; align-items:center; justify-content:center; cursor:pointer;}
+    .nudge-btn:hover .nudge-del{display:flex;}
+    .emoji-grid{display:flex; flex-wrap:wrap; gap:6px; max-height:150px; overflow-y:auto;}
+    .emoji-item{font-size:24px; padding:6px 8px; cursor:pointer; border-radius:8px; position:relative; display:inline-flex; align-items:center; justify-content:center;}
+    .emoji-item .emoji-del{position:absolute; top:-4px; right:-4px; width:14px; height:14px; background:#ff3b30; color:#fff; border-radius:50%; font-size:8px; display:none; align-items:center; justify-content:center; cursor:pointer;}
+    .emoji-item:hover .emoji-del{display:flex;}
+    .emoji-item img{width:24px; height:24px; object-fit:contain;}
+    .lock-screen{position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg-solid); z-index:600; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px;}
+    .lock-screen input{width:120px; padding:10px; text-align:center; border:2px solid #d1d1d6; border-radius:10px; font-size:20px; letter-spacing:8px;}
+    .calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; font-size:10px; margin-bottom:6px;}
+    .calendar-day{padding:6px 2px; border-radius:4px; cursor:pointer;}
+    .calendar-day.today{font-weight:700;} .calendar-day.selected{background:var(--accent); color:#fff;}
+    .calendar-day.has-diary::after{content:''; display:block; width:3px; height:3px; border-radius:50%; background:#c06060; margin:1px auto 0;}
+    .dice-box{width:70px; height:70px; background:#fafaf8; border:3px solid #d1d1d6; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:36px; transition:transform 0.4s ease;}
+    .dice-box.rolling{animation:diceRoll 0.5s ease;}
+    @keyframes diceRoll{0%{transform:rotate(0deg);}25%{transform:rotate(90deg);}50%{transform:rotate(180deg);}75%{transform:rotate(270deg);}100%{transform:rotate(360deg);}}
+    .avatar-upload-btn{display:inline-block; padding:6px 10px; background:#f0f0ee; border-radius:8px; cursor:pointer; font-size:10px;}
+    .bg-blur-row{display:flex; align-items:center; gap:6px; margin-top:4px;}
+    .bg-blur-row input{flex:1;}
+    .nudge-section{margin-bottom:10px;}
+    .nudge-section strong{font-size:11px; display:block; margin-bottom:4px;}
+    .nudge-list{display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px;}
+    .nudge-input-row{display:flex; gap:4px;}
+    .nudge-input-row input{flex:1; padding:6px; border-radius:8px; border:1px solid #e0e0dc; font-size:11px;}
+    .word-item{display:inline-block; padding:4px 8px; margin:2px; border-radius:8px; cursor:pointer; background:#f0f0ee; font-size:11px; transition:all 0.15s;}
+    .word-item:hover{background:#e0e0dc;}
+    .music-player{background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border-radius:16px; padding:12px; margin:4px 12px; border:1px solid rgba(0,0,0,0.06); display:none;}
+    .music-player.mini{padding:6px 10px;}
+    .music-player.mini .music-song-info,.music-player.mini .music-progress,.music-player.mini .music-controls{display:none;}
+    .music-player.mini .music-mini-row{display:flex; align-items:center; gap:8px;}
+    .music-player .music-mini-row{display:none;}
+    .music-player.mini .music-mini-row{display:flex;}
+    .music-song-title{font-weight:600; font-size:13px; cursor:pointer;}
+    .music-controls{display:flex; justify-content:center; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;}
+    .music-ctrl-btn{background:none; border:none; cursor:pointer; font-size:18px; padding:6px 10px; border-radius:8px; color:var(--text-primary); transition:all 0.15s;}
+    .music-ctrl-btn:hover{background:#f0f0ee;}
+    .music-ctrl-btn.active{background:var(--accent); color:#fff;}
+    .music-progress{display:flex; align-items:center; gap:6px; margin:8px 0;}
+    .music-progress-bar{flex:1; height:3px; background:rgba(0,0,0,0.1); border-radius:3px; cursor:pointer; position:relative;}
+    .music-progress-fill{height:100%; background:var(--accent); border-radius:3px; width:0%;}
+    .music-playlist{max-height:120px; overflow-y:auto; margin-top:8px;}
+    .music-playlist-item{padding:6px 8px; cursor:pointer; font-size:11px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;}
+    .music-playlist-item:hover{background:#f0f0ee;}
+    .music-playlist-item.active{font-weight:600;}
+    .music-playlist-item .pl-del{color:#8e8e93; cursor:pointer;}
+    .music-playlist-item .pl-edit{color:#8e8e93; cursor:pointer; margin-right:4px;}
+    .crop-overlay{position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:700; display:none; flex-direction:column; align-items:center; justify-content:center;}
+    .crop-container{position:relative; width:280px; height:280px; overflow:hidden; border-radius:50%; border:2px solid #fff;}
+    .crop-image{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(1); max-width:none; max-height:none; user-select:none; pointer-events:none;}
+    .crop-controls{margin-top:20px; display:flex; gap:20px; align-items:center; color:#fff;}
+    .crop-controls button{padding:10px 20px; border-radius:20px; border:1px solid #fff; background:transparent; color:#fff; cursor:pointer; font-size:14px;}
+    .crop-controls button.accept{background:#4caf50; border-color:#4caf50;}
+    .crop-controls input{width:150px; accent-color:#fff;}
+    .particle{position:fixed; pointer-events:none; z-index:999; animation:particleFly 0.6s ease-out forwards;}
+    @keyframes particleFly{0%{transform:translate(0,0) scale(1);opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0;}}
+    .ripple{position:absolute; border-radius:50%; background:rgba(255,255,255,0.6); transform:translate(-50%,-50%); pointer-events:none; animation:rippleAnim 0.4s ease-out forwards;}
+    @keyframes rippleAnim{0%{width:0;height:0;opacity:0.5;}100%{width:120px;height:120px;opacity:0;}}
+    .pulse-ring{position:absolute; top:50%; left:50%; width:0; height:0; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; animation:pulseRingAnim 0.5s ease-out forwards;}
+    @keyframes pulseRingAnim{0%{width:0;height:0;box-shadow:0 0 0 0 rgba(44,44,46,0.5);}100%{width:80px;height:80px;box-shadow:0 0 0 20px rgba(44,44,46,0);}}
+    .setting-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid rgba(0,0,0,0.1);border-radius:8px;background:rgba(255,255,255,0.8);font-size:14px;margin-right:8px;vertical-align:middle;}
+    .theme-preset{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;cursor:pointer;margin:2px;border:2px solid transparent;transition:all 0.2s;}
+    .theme-preset.active{border-color:var(--accent);transform:scale(1.1);}
+    
+    /* 新增点击特效动画 */
+    @keyframes glowAnim {
+      0% { width: 0; height: 0; opacity: 0.8; }
+      100% { width: 100px; height: 100px; opacity: 0; }
+    }
+    @keyframes pulseAnim {
+      0% { width: 0; height: 0; box-shadow: 0 0 0 0 rgba(44, 44, 46, 0.5); }
+      100% { width: 60px; height: 60px; box-shadow: 0 0 0 20px rgba(44, 44, 46, 0); }
+    }
+    @keyframes particleAnim {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="splash-screen" id="splashScreen"><div class="splash-icon">✦</div><div style="font-size:20px;font-weight:500;">梦角传讯</div></div>
+<div class="lock-screen" id="lockScreen"><div>🔐</div><div>输入密码</div><input type="password" id="lockInput" maxlength="4" placeholder="****"><div id="lockError" style="font-size:11px;color:#8e8e93;"></div></div>
+<div class="phone-frame" id="phoneScreen">
+  <div class="status-bar"><span id="statusTime">9:41</span><span>5G</span></div>
+  <div class="chat-header">
+    <div class="chat-header-avatar" id="headerAvatar">◇<span class="mood-dot sunny" id="moodDot"></span></div>
+    <div class="chat-header-info"><div class="chat-header-name" id="headerName">梦角</div><div class="header-mood" id="headerMood">今天还没有记录心情</div><div class="typing-indicator-header" id="typingHeader">对方正在输入...</div></div>
+    <button class="btn-menu" id="btnOpenMenu">☰</button>
+  </div>
+  <div class="call-bar" id="callBar"><div class="call-avatar" id="callBarAvatar">◇</div><div class="call-info"><span id="callBarName">梦角</span> · 通话中</div><div class="call-timer" id="callTimer">00:00</div><button id="btnMuteCall" style="background:none;border:none;cursor:pointer;font-size:16px;">◇</button><button id="btnHangUpBar" style="background:none;border:none;cursor:pointer;font-size:16px;">⊘</button></div>
+  <div class="music-player" id="musicPlayer">
+    <div class="music-mini-row"><span>♫</span><span class="music-song-title" id="musicMiniTitle" style="flex:1;">未选择</span><button class="music-ctrl-btn" id="musicMiniPlay">▶</button><button class="music-ctrl-btn" id="musicMiniExpand">□</button><button class="music-ctrl-btn" id="musicMiniClose">✕</button></div>
+    <div class="music-song-info"><div class="music-song-title" id="musicSongTitle" title="点击改名">未选择歌曲</div></div>
+    <div class="music-progress"><span style="font-size:10px;" id="musicCurrentTime">0:00</span><div class="music-progress-bar" id="musicProgressBar"><div class="music-progress-fill" id="musicProgressFill"></div></div><span style="font-size:10px;" id="musicDuration">0:00</span></div>
+    <div class="music-controls"><button class="music-ctrl-btn" id="musicPrevBtn">⏮</button><button class="music-ctrl-btn" id="musicPlayPauseBtn">▶</button><button class="music-ctrl-btn" id="musicNextBtn">⏭</button><button class="music-ctrl-btn" id="musicModeBtn">↻</button><button class="music-ctrl-btn" id="musicVolumeBtn">◯</button><button class="music-ctrl-btn" id="musicPlaylistBtn">☰</button><button class="music-ctrl-btn" id="musicAddBtn">＋</button><button class="music-ctrl-btn" id="musicMiniBtn">—</button></div>
+    <div class="music-playlist" id="musicPlaylist" style="display:none;"></div>
+  </div>
+  <div class="quote-preview" id="quotePreview"><span>❞</span><span id="quoteText"></span><span class="quote-close" id="quoteClose">✕</span></div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="input-area"><div class="input-row"><button class="btn-plus" id="btnPlus">＋</button><textarea id="msgInput" rows="1" placeholder="说点什么... 回车发送"></textarea><button class="btn-send" id="btnSend">↑</button></div></div>
+</div>
+<div class="call-fullscreen" id="callFullscreen">
+  <div class="call-avatar-big" id="callFullAvatar">◇</div><div class="call-name" id="callFullName">梦角</div><div class="call-hint" id="callHint">邀请你语音通话...</div>
+  <div class="call-actions"><button class="call-btn reject" id="btnRejectCall"><span class="call-btn-icon">⊘</span>挂断</button><button class="call-btn accept" id="btnAcceptCall"><span class="call-btn-icon">◉</span>接通</button></div>
+</div>
+<div class="crop-overlay" id="cropOverlay">
+  <div class="crop-container" id="cropContainer"><img id="cropImg" class="crop-image" src="" alt="裁剪图片"></div>
+  <div class="crop-controls"><span style="font-size:12px;">缩放</span><input type="range" id="cropZoom" min="0.3" max="3" step="0.01" value="1"><button id="btnCropCancel">取消</button><button id="btnCropAccept" class="accept">确认</button></div>
+</div>
+<div class="context-menu" id="contextMenu"></div>
+<div class="toast" id="toast" style="display:none;"></div>
+
+<!-- 菜单弹窗 -->
+<div class="modal-overlay" id="menuOverlay"><div class="menu-sheet"><h3 style="text-align:center;margin-bottom:14px;">✦ 工具箱</h3><div class="tool-grid"><button class="tool-btn" id="menuTarot"><span class="icon">◈</span>塔罗</button><button class="tool-btn" id="menuLetter"><span class="icon">✎</span>写信</button><button class="tool-btn" id="menuDiary"><span class="icon">◫</span>手帐</button><button class="tool-btn" id="menuCards"><span class="icon">◧</span>字卡</button><button class="tool-btn" id="menuSettings"><span class="icon">◉</span>设置</button><button class="tool-btn" id="menuQuotes"><span class="icon">❞</span>语录</button><button class="tool-btn" id="menuStats"><span class="icon">◬</span>统计</button><button class="tool-btn" id="menuDice"><span class="icon">⬡</span>骰子</button><button class="tool-btn" id="menuRPS"><span class="icon">■</span>猜拳</button><button class="tool-btn" id="menuFortune"><span class="icon">☯</span>运势</button><button class="tool-btn" id="menuCall"><span class="icon">☏</span>通话</button><button class="tool-btn" id="menuSearch"><span class="icon">⌕</span>搜索</button><button class="tool-btn" id="menuMusic"><span class="icon">♫</span>听歌</button></div><div class="toggle-row"><span>🤖 自动回复</span><div class="toggle-switch active" id="autoReplyToggle"></div></div><div class="toggle-row"><span>⏰ 主动发消息</span><div class="toggle-switch" id="autoSendToggle"></div></div><div class="toggle-row"><span>🌙 勿扰</span><div class="toggle-switch" id="dndToggle"></div></div><div style="display:flex;align-items:center;gap:6px;margin:6px 0;font-size:11px;"><span>间隔(分):</span><input type="number" id="autoSendInterval" value="5" min="1" max="60" style="width:50px;padding:4px;border:1px solid #e0e0dc;border-radius:6px;"></div><button id="btnCloseMenu" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 设置弹窗 -->
+<div class="modal-overlay" id="settingsModal"><div class="modal"><h4>◉ 设置</h4>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">✎ 名字</label><div style="display:flex;gap:4px;"><input type="text" id="setNameLeft" style="flex:1;padding:6px;border-radius:8px;border:1px solid #e0e0dc;font-size:11px;"><input type="text" id="setNameRight" style="flex:1;padding:6px;border-radius:8px;border:1px solid #e0e0dc;font-size:11px;"></div><button id="btnSaveNames" class="btn-sm btn-primary">保存</button></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">◉ 头像</label><div style="display:flex;gap:4px;"><button id="btnDreamAvatar" class="avatar-upload-btn" style="flex:1;">梦角</button><button id="btnMyAvatar" class="avatar-upload-btn" style="flex:1;">我</button></div><input type="file" id="dreamAvatarInput" accept="image/*" style="display:none;"><input type="file" id="myAvatarInput" accept="image/*" style="display:none;"></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">◫ 聊天背景</label><div style="display:flex;gap:4px;"><button id="btnChangeBg" class="avatar-upload-btn" style="flex:1;">选择</button><button id="btnRemoveBg" class="avatar-upload-btn" style="flex:1;">清除</button></div><input type="file" id="bgImageInput" accept="image/*" style="display:none;"><div class="bg-blur-row"><span style="font-size:9px;">模糊</span><input type="range" id="bgBlurSlider" min="0" max="10" value="0" style="flex:1;"><span style="font-size:9px;" id="bgBlurLabel">0</span></div></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">✓ 已读样式</label><div style="display:flex;gap:4px;"><input type="text" id="setReadStyle" value="已读" style="flex:1;padding:6px;border-radius:8px;font-size:11px;"><input type="number" id="setReadDelay" value="2" min="0" style="width:50px;padding:6px;border-radius:8px;font-size:11px;"><span style="font-size:10px;">秒</span></div></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">⏎ 回复延迟(秒)</label><div style="display:flex;gap:4px;"><input type="number" id="setReplyMin" value="2" style="width:50px;padding:6px;border-radius:8px;font-size:11px;"><span>~</span><input type="number" id="setReplyMax" value="5" style="width:50px;padding:6px;border-radius:8px;font-size:11px;"></div></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">● 气泡颜色</label><div style="display:flex;gap:4px;align-items:center;"><span style="font-size:9px;">左</span><input type="color" id="leftBubbleColor" value="#ffffff" style="flex:1;height:28px;"><span style="font-size:9px;">右</span><input type="color" id="rightBubbleColor" value="#1c1c1e" style="flex:1;height:28px;"></div></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">◯ 主题</label><div id="themePresets" style="display:flex;gap:4px;"><span class="theme-preset active" data-theme="default" style="background:#f4f3f0;"></span><span class="theme-preset" data-theme="warm" style="background:#fdf6f0;"></span><span class="theme-preset" data-theme="cool" style="background:#f0f4f8;"></span><span class="theme-preset" data-theme="dark" style="background:#2c2c2e;"></span><span class="theme-preset" data-theme="mint" style="background:#f0faf5;"></span><span class="theme-preset" data-theme="lavender" style="background:#f5f0fa;"></span></div></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">🎨 背景颜色</label><input type="color" id="bgSolidColor" value="#f4f3f0" style="width:100%;height:28px;"></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">✎ 字体</label><select id="fontSelect" style="width:100%;padding:6px;border-radius:8px;font-size:11px;"><option value="default">系统默认</option><option value="yahei">微软雅黑</option><option value="youyuan">幼圆</option><option value="kaiti">楷体</option><option value="heiti">黑体</option><option value="fangsong">仿宋</option><option value="songti">宋体</option><option value="cursive">手写体</option></select></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">Aa 字体大小</label><input type="range" id="fontSizeSlider" min="11" max="18" value="13" style="width:100%;"><span id="fontSizeLabel" style="font-size:10px;">13px</span></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">B 字体粗细</label><select id="fontWeightSelect" style="width:100%;padding:6px;border-radius:8px;font-size:11px;"><option value="400">正常</option><option value="500">中等</option><option value="700">粗体</option></select></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">A 文字颜色</label><input type="color" id="textColorPicker" value="#1c1c1e" style="width:100%;height:28px;"></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">◧ 气泡圆角</label><input type="range" id="bubbleRadiusSlider" min="4" max="24" value="18" style="width:100%;"></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">↕ 消息间距</label><select id="msgGapSelect" style="width:100%;padding:6px;border-radius:8px;font-size:11px;"><option value="4">紧凑</option><option value="8" selected>舒适</option><option value="14">宽松</option></select></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">⬤ 头像形状</label><select id="avatarShapeSelect" style="width:100%;padding:6px;border-radius:8px;font-size:11px;"><option value="50%">圆形</option><option value="8px">圆角方形</option></select></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">♫ 提示音</label><select id="soundSelect" style="width:100%;padding:6px;border-radius:8px;font-size:11px;"><option value="ding">叮咚</option><option value="pop">水滴</option><option value="cute">可爱嘟</option><option value="mute">静音</option></select><div id="customSoundUploadArea" style="margin-top:4px;"><button id="btnUploadCustomSound" class="avatar-upload-btn" style="width:100%;">📁 上传自定义提示音 (MP3)</button><span id="customSoundNameDisplay" style="font-size:9px;color:#8e8e93;display:block;margin-top:2px;">未设置自定义提示音</span><input type="file" id="customSoundInput" accept="audio/mp3,audio/mpeg" style="display:none;"></div></div>
+  <div style="margin-bottom:8px;"><label style="font-size:10px;">⌘ 密码锁</label><div style="display:flex;gap:4px;"><input type="password" id="setLockPwd" maxlength="4" placeholder="留空关闭" style="flex:1;padding:6px;border-radius:8px;font-size:11px;"><button id="btnSaveLock" class="btn-sm">保存</button></div></div>
+  <hr><h4 style="margin-bottom:8px;">✨ 点击特效</h4>
+  <div class="toggle-row"><span>下沉回弹</span><div class="toggle-switch active" id="animPressToggle"></div></div>
+  <div class="toggle-row"><span>光晕扫过</span><div class="toggle-switch active" id="animGlowToggle"></div></div>
+  <div class="toggle-row"><span>脉冲光环</span><div class="toggle-switch active" id="animPulseToggle"></div></div>
+  <div class="toggle-row"><span>粒子爆发</span><div class="toggle-switch active" id="animParticleToggle"></div></div>
+  <div class="toggle-row"><span>音效反馈</span><div class="toggle-switch active" id="animSoundToggle"></div></div>
+  <div class="toggle-row"><span>触感震动</span><div class="toggle-switch" id="animVibToggle"></div></div>
+  <hr><div class="toggle-row"><span>⏳ 后台运行</span><div class="toggle-switch active" id="bgRunToggle"></div></div>
+  <div class="toggle-row"><span>🔔 后台消息弹窗</span><div class="toggle-switch active" id="bgNotifyToggle"></div></div>
+  <hr><button id="btnClearChat" class="btn-sm" style="width:100%;margin-bottom:4px;color:#c06060;">✕ 清空聊天</button>
+  <button id="btnExportData" class="btn-sm" style="width:100%;margin-bottom:4px;">↓ 导出备份</button>
+  <button id="btnImportData" class="btn-sm" style="width:100%;margin-bottom:4px;" onclick="document.getElementById('importDataInput').click()">↑ 导入备份</button><input type="file" id="importDataInput" accept=".json" style="display:none;">
+  <button id="btnResetAll" class="btn-sm" style="width:100%;color:#c06060;">⟳ 重置所有</button>
+  <button id="btnCloseSettings" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button>
+</div></div>
+
+<!-- 表情弹窗 -->
+<div class="modal-overlay" id="emojiModal"><div class="modal"><h4>☺ 表情</h4><div class="emoji-grid" id="emojiGrid"></div><button id="btnAddEmoji" class="btn-sm">＋ 从相册添加</button><input type="file" id="emojiFileInput" accept="image/*" multiple style="display:none;"><hr><h4>拍一拍</h4><div class="nudge-section"><strong>梦角的拍一拍</strong><div class="nudge-list" id="dreamNudgeList"></div><div class="nudge-input-row"><input type="text" id="dreamNudgeInput" placeholder="添加到梦角"><button id="btnSaveDreamNudge" class="btn-sm">保存</button></div></div><div class="nudge-section"><strong>我的拍一拍</strong><div class="nudge-list" id="myNudgeList"></div><div class="nudge-input-row"><input type="text" id="myNudgeInput" placeholder="添加到我"><button id="btnSaveMyNudge" class="btn-sm">保存</button></div></div><button id="btnCloseEmoji" class="btn-sm" style="width:100%;margin-top:12px;">完成</button></div></div>
+
+<!-- 塔罗弹窗 -->
+<div class="modal-overlay" id="tarotModal"><div class="modal"><h4>◈ 塔罗</h4><div style="margin:8px 0;"><button id="drawOne" class="btn-sm">抽1张</button><button id="drawThree" class="btn-sm">抽3张</button></div><div id="tarotCards" style="text-align:center;"></div><div id="tarotMeaning" style="font-size:11px;text-align:center;margin-top:6px;"></div><div style="margin-top:8px;"><strong>记录</strong><div id="tarotHistory"></div></div><button id="btnCloseTarot" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 骰子弹窗 -->
+<div class="modal-overlay" id="diceModal"><div class="modal"><h4>⬡ 骰子</h4><div style="display:flex;gap:8px;margin-bottom:8px;"><button id="diceModeCompare" class="btn-sm" style="flex:1;background:#f0f0ee;">比大小</button><button id="diceModeBestOf3" class="btn-sm" style="flex:1;">三局两胜</button></div><div style="display:flex;justify-content:center;gap:40px;margin:16px 0;"><div style="text-align:center;"><div style="font-size:11px;margin-bottom:4px;" id="diceLabelMe">我</div><div class="dice-box" id="myDice">⚀</div></div><div style="display:flex;align-items:center;font-weight:600;font-size:18px;color:var(--text-secondary);">VS</div><div style="text-align:center;"><div style="font-size:11px;margin-bottom:4px;" id="diceLabelDream">梦角</div><div class="dice-box" id="dreamDice">⚀</div></div></div><div id="diceResult" style="text-align:center;font-weight:600;margin:8px 0;font-size:15px;"></div><button id="btnRollDice" class="btn-sm btn-primary" style="width:100%;padding:10px;font-size:14px;">⬡ 掷骰子</button><button id="btnCloseDice" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 手帐弹窗 -->
+<div class="modal-overlay" id="diaryModal"><div class="modal"><h4>◫ 手帐</h4><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><button id="calPrev" class="btn-sm">←</button><span id="calMonthLabel"></span><button id="calNext" class="btn-sm">→</button></div><div class="calendar-grid" id="calendarGrid"></div><div style="display:flex;gap:4px;margin-bottom:6px;"><button id="diarySwitchMe" class="btn-sm" style="flex:1;">我</button><button id="diarySwitchDream" class="btn-sm" style="flex:1;">梦角</button></div><textarea id="diaryInput" placeholder="记录心情..." style="width:100%;min-height:60px;border:1px solid #e0e0dc;border-radius:8px;padding:8px;font-size:11px;"></textarea><button id="btnSaveDiary" class="btn-sm btn-primary" style="width:100%;">记录</button><div style="margin-top:8px;"><strong>当天心情</strong><div id="diaryDayDetail"></div></div><button id="btnCloseDiary" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 字卡库弹窗 -->
+<div class="modal-overlay" id="cardModal"><div class="modal"><h4>◧ 字卡库</h4><div style="display:flex;gap:4px;margin-bottom:8px;"><button id="cardTabWords" class="btn-sm" style="flex:1;background:#f0f0ee;">单字</button><button id="cardTabSentences" class="btn-sm" style="flex:1;">句子</button></div><div id="wordPanel"><div id="wordBankDisplay" style="font-size:12px;background:#fafaf8;padding:8px;border-radius:8px;display:flex;flex-wrap:wrap;gap:4px;"></div><textarea id="batchWordInput" placeholder="批量添加单字..." style="width:100%;min-height:60px;border:1px solid #e0e0dc;border-radius:8px;padding:8px;font-size:11px;margin-bottom:4px;"></textarea><button id="btnBatchAddWords" class="btn-sm" style="width:100%;margin-bottom:4px;">批量添加(去重)</button><div style="display:flex;gap:4px;"><input type="text" id="newWordInput" placeholder="添加单字" style="flex:1;padding:6px;border-radius:8px;border:1px solid #e0e0dc;font-size:11px;"><button id="btnAddWord" class="btn-sm">＋</button></div></div><div id="sentencePanel" style="display:none;"><div style="display:flex;gap:4px;margin-bottom:6px;"><select id="groupSelect" style="flex:1;padding:6px;border-radius:8px;border:1px solid #e0e0dc;font-size:11px;"></select><button id="btnNewGroup" class="btn-sm">＋</button><button id="btnDelGroup" class="btn-sm">✕</button></div><div id="sentenceList" style="max-height:120px;overflow-y:auto;"></div><textarea id="batchSentenceInput" placeholder="批量添加句子..." style="width:100%;min-height:60px;border:1px solid #e0e0dc;border-radius:8px;padding:8px;font-size:11px;margin:6px 0;"></textarea><button id="btnBatchAddSentences" class="btn-sm" style="width:100%;margin-bottom:4px;">批量添加(去重)</button><div style="display:flex;gap:4px;"><input type="text" id="newSentenceInput" placeholder="添加单句" style="flex:1;padding:6px;border-radius:8px;font-size:11px;"><button id="btnAddSentence" class="btn-sm">＋</button></div></div><button id="btnCloseCards" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 写信弹窗 -->
+<div class="modal-overlay" id="letterModal"><div class="modal"><h4>✎ 写信</h4><div class="letter-paper" id="letterPaper" contenteditable="true"></div><div id="letterCount" style="text-align:right;font-size:10px;color:#8e8e93;">0字</div><div style="margin-top:6px;"><span style="font-size:10px;">回信时间(时):</span><input type="range" id="replyDelaySlider" min="1" max="48" value="22" style="width:100%;"><span id="replyDelayLabel" style="font-size:10px;">22h</span></div><button id="btnSendLetter" class="btn-sm btn-primary" style="width:100%;margin-top:8px;">发送</button><div style="margin-top:8px;"><strong>历史</strong><div id="letterHistory"></div></div><button id="btnCloseLetter" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 语录弹窗 -->
+<div class="modal-overlay" id="quotesModal"><div class="modal"><h4>❞ 语录</h4><div id="quotesList" style="max-height:250px;overflow-y:auto;"></div><button id="btnExportQuotes" class="btn-sm" style="width:100%;margin-top:6px;">↓ 导出</button><button id="btnCloseQuotes" class="btn-sm" style="width:100%;margin-top:6px;">关闭</button></div></div>
+
+<!-- 统计弹窗 -->
+<div class="modal-overlay" id="statsModal"><div class="modal"><h4>◬ 统计</h4><div id="statsContent"></div><button id="btnCloseStats" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+
+<!-- 搜索弹窗 -->
+<div class="modal-overlay" id="searchModal"><div class="modal"><h4>⌕ 搜索</h4><div style="display:flex;gap:4px;"><input type="text" id="searchInput" placeholder="关键词..." style="flex:1;padding:8px;border-radius:8px;font-size:11px;"><button id="btnSearch" class="btn-sm btn-primary">搜索</button></div><div id="searchResults" style="max-height:200px;overflow-y:auto;font-size:11px;margin-top:6px;"></div><button id="btnCloseSearch" class="btn-sm" style="width:100%;margin-top:8px;">关闭</button></div></div>
+<script>
+// ==================== 完整JS ====================
+(function() {
+  setTimeout(() => document.getElementById('splashScreen').classList.add('hide'), 1500);
+  const $ = (s) => document.getElementById(s);
+  const chatMessages = $('chatMessages'), msgInput = $('msgInput'), btnSend = $('btnSend'), typingHeader = $('typingHeader');
+  const headerAvatar = $('headerAvatar'), headerName = $('headerName'), headerMood = $('headerMood'), moodDot = $('moodDot');
+  const callBar = $('callBar'), callFullscreen = $('callFullscreen'), callHint = $('callHint');
+  const lockScreen = $('lockScreen'), lockInput = $('lockInput'), lockError = $('lockError');
+  const STORAGE_KEY = 'dreamChatData';
+
+  let isWaitingReply = false, letterHistory = [], diaryEntries = [], pendingReply = null;
+  let dreamMsgCount = 0, autoSendEnabled = false, autoSendInterval = 5, autoSendTimer = null, dndEnabled = false;
+  let diaryAuthor = '我', soundType = 'ding', replyDelayHours = 22, replyMin = 2, replyMax = 5;
+  let stats = { dreamMessages: 0, dreamNudges: 0, dreamEmojis: 0, lettersSent: 0, diaryEntries: 0, streakDays: 1, lastActiveDate: '', firstActiveDate: '' };
+  let quotes = [], tarotHistory = [], myName = '我', dreamName = '梦角';
+  let customEmojis = [], dreamNudges = ['梦角拍了拍我', '梦角亲了亲我', '梦角抱了抱我'], myNudges = ['我拍了拍梦角', '我亲了亲梦角', '我抱了抱梦角'];
+  let wordBank = ['你', '好', '吗', '今', '天', '想', '我', '了', '也', '是', '的', '晚', '安', '早', '爱', '梦'];
+  let sentenceGroups = { '默认': ['今天天气不错', '我刚好也在想你', '这句话让我想起了黄昏', '无论多远心都在'] };
+  let currentGroup = '默认';
+  let dreamAvatar = null, myAvatar = null, chatBg = null, bgBlur = 0;
+  let diceMode = 'compare', bestOf3Scores = { me: 0, dream: 0 }, letterDraft = '';
+  let calYear, calMonth, selectedDiaryDate = new Date().toDateString();
+  let callActive = false, callSeconds = 0, callTimerInterval = null, callAutoTimer = null, callDirection = 'incoming', callTimeoutTimer = null;
+  let quotedMessage = null, lockPassword = '', isLocked = false;
+  let readStyle = '已读', readDelay = 2, msgGap = 8, avatarShape = '50%', bubbleRadius = 18;
+  let leftBubbleColor = '#ffffff', rightBubbleColor = '#1c1c1e';
+  let musicPlaylist = [], currentMusicIndex = -1, musicAudio = null, musicPlaying = false, musicMode = 'order', musicVolume = 0.7, musicMini = false;
+  let bgSolidColor = '#f4f3f0';
+  let fontWeight = 400, textColor = '#1c1c1e';
+  let bgRunEnabled = true, bgNotifyEnabled = true;
+  let selectedFont = 'default';
+  let cropTarget = null, cropScale = 1, cropTranslateX = 0, cropTranslateY = 0, cropDragging = false, cropLastX = 0, cropLastY = 0;
+  let customSoundData = null, customSoundName = '自定义提示音';
+  
+  const tarotDeck = ['愚者', '魔术师', '女祭司', '女皇', '皇帝', '恋人', '力量', '隐者', '命运之轮', '星星', '月亮', '太阳', '死神', '节制', '恶魔', '塔', '世界'];
+  const tarotMeanings = { '愚者': '新的开始', '魔术师': '创造力', '女祭司': '直觉', '女皇': '丰饶', '皇帝': '权威', '恋人': '爱情', '力量': '勇气', '隐者': '内省', '命运之轮': '转变', '星星': '希望', '月亮': '潜意识', '太阳': '快乐', '死神': '重生', '节制': '平衡', '恶魔': '束缚', '塔': '突变', '世界': '圆满' };
+  const dreamMoods = ['今天阳光很好', '午后喝了茶', '看到小猫好可爱', '有点困了', '今天特别想你', '下雨适合发呆', '做了有趣的梦', '想听音乐'];
+  const elegantEmojis = ['✨', '🌟', '💫', '🌸', '🌿', '🍃', '☁️', '🌙', '⭐', '🕊️', '🎐', '🫧', '💌', '📜', '🎵', '🎶', '💭', '🖋️', '📖', '☕'];
+
+  function showToast(m) { clearTimeout(window._tt); const t = $('toast'); t.textContent = m; t.style.display = 'block'; window._tt = setTimeout(() => t.style.display = 'none', 1800); }
+  function scrollBottom() { setTimeout(() => chatMessages.scrollTop = chatMessages.scrollHeight, 80); }
+  function applyAvatar(el, d, f) { el.innerHTML = ''; el.style.backgroundImage = ''; if (d) { el.style.backgroundImage = `url(${d})`; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; } else { el.textContent = f || '◇'; el.style.backgroundColor = '#f0f0ee'; } }
+  function refreshAllAvatars() { applyAvatar(headerAvatar, dreamAvatar, '◇'); document.querySelectorAll('.message-row.left .msg-avatar').forEach(a => applyAvatar(a, dreamAvatar, '◇')); document.querySelectorAll('.message-row.right .msg-avatar').forEach(a => applyAvatar(a, myAvatar, '◉')); if ($('callBarAvatar')) applyAvatar($('callBarAvatar'), dreamAvatar, '◇'); if ($('callFullAvatar')) applyAvatar($('callFullAvatar'), dreamAvatar, '◇'); document.querySelectorAll('.msg-avatar').forEach(a => a.style.borderRadius = avatarShape); document.querySelectorAll('.chat-header-avatar').forEach(a => a.style.borderRadius = avatarShape); }
+  function buildSentence() { if (wordBank.length < 2) return wordBank[0] || '...'; const len = Math.floor(Math.random() * 4) + 2; return Array.from({ length: len }, () => wordBank[Math.floor(Math.random() * wordBank.length)]).join(''); }
+  function formatTime(sec) { const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${m}:${s.toString().padStart(2, '0')}`; }
+  function getAllSentences() { let all = []; Object.values(sentenceGroups).forEach(g => all = all.concat(g)); return all; }
+  function getReply() { const all = getAllSentences(); return all.length ? all[Math.floor(Math.random() * all.length)] : buildSentence(); }
+  function getRandomMood() { const all = getAllSentences(); const pool = [...dreamMoods, ...all]; return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '今天心情不错'; }
+
+  // ========== 新增：播放提示音函数（支持自定义MP3） ==========
+  function playNewMsgSound() {
+    if (soundType === 'mute') return;
+    
+    // 如果选择了自定义提示音且有音频数据
+    if (soundType === 'custom' && customSoundData) {
+      try {
+        const audio = new Audio(customSoundData);
+        audio.volume = 0.5;
+        audio.play().catch(() => {});
+        return;
+      } catch (e) {
+        // 如果自定义音频播放失败，回退到默认音效
+      }
+    }
+    
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g);
+      g.connect(ctx.destination);
+      if (soundType === 'ding') {
+        o.type = 'sine';
+        o.frequency.value = 880;
+        g.gain.value = 0.2;
+        o.start();
+        o.stop(ctx.currentTime + 0.1);
+      } else if (soundType === 'pop') {
+        o.type = 'sine';
+        o.frequency.value = 600;
+        g.gain.value = 0.15;
+        o.start();
+        o.stop(ctx.currentTime + 0.08);
+      } else if (soundType === 'cute') {
+        o.type = 'sine';
+        o.frequency.value = 1000;
+        g.gain.value = 0.18;
+        o.start();
+        o.stop(ctx.currentTime + 0.07);
+      }
+      ctx.resume();
+    } catch (e) {}
+  }
+
+  // ========== 新增：点击特效函数 ==========
+  function addClickEffect(e) {
+    const target = e.target;
+    const x = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+    const y = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+    
+    // 下沉回弹效果
+    if ($('animPressToggle') && $('animPressToggle').classList.contains('active')) {
+      target.style.transform = 'scale(0.92)';
+      target.style.transition = 'transform 0.1s ease';
+      setTimeout(() => {
+        target.style.transform = 'scale(1)';
+        target.style.transition = 'transform 0.2s ease';
+      }, 100);
+    }
+    
+    // 光晕扫过效果
+    if ($('animGlowToggle') && $('animGlowToggle').classList.contains('active')) {
+      const glow = document.createElement('div');
+      glow.style.cssText = `
+        position: fixed;
+        left: ${x}px;
+        top: ${y}px;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(44, 44, 46, 0.15);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 9999;
+        animation: glowAnim 0.6s ease-out forwards;
+      `;
+      document.body.appendChild(glow);
+      setTimeout(() => glow.remove(), 600);
+    }
+    
+    // 脉冲光环效果
+    if ($('animPulseToggle') && $('animPulseToggle').classList.contains('active')) {
+      const pulse = document.createElement('div');
+      pulse.style.cssText = `
+        position: fixed;
+        left: ${x}px;
+        top: ${y}px;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 9999;
+        animation: pulseAnim 0.5s ease-out forwards;
+      `;
+      document.body.appendChild(pulse);
+      setTimeout(() => pulse.remove(), 500);
+    }
+    
+    // 粒子爆发效果
+    if ($('animParticleToggle') && $('animParticleToggle').classList.contains('active')) {
+      for (let i = 0; i < 8; i++) {
+        const particle = document.createElement('div');
+        const angle = (i / 8) * Math.PI * 2;
+        const distance = 30 + Math.random() * 40;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+        particle.style.cssText = `
+          position: fixed;
+          left: ${x}px;
+          top: ${y}px;
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background: rgba(44, 44, 46, ${0.6 + Math.random() * 0.4});
+          pointer-events: none;
+          z-index: 9999;
+          animation: particleAnim 0.6s ease-out forwards;
+          --dx: ${dx}px;
+          --dy: ${dy}px;
+        `;
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 600);
+      }
+    }
+    
+    // 音效反馈
+    if ($('animSoundToggle') && $('animSoundToggle').classList.contains('active')) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.type = 'sine';
+        o.frequency.value = 1200;
+        g.gain.value = 0.05;
+        o.start();
+        o.stop(ctx.currentTime + 0.03);
+        ctx.resume();
+      } catch (e) {}
+    }
+    
+    // 触感震动
+    if ($('animVibToggle') && $('animVibToggle').classList.contains('active')) {
+      if (navigator.vibrate) {
+        navigator.vibrate(10);
+      }
+    }
+  }
+
+  // ========== 新增：初始化点击特效监听 ==========
+  function initClickEffects() {
+    const clickableSelector = [
+      'button', '.tool-btn', '.bubble', '.nudge-btn', '.emoji-item',
+      '.word-item', '.msg-avatar', '.chat-header-avatar', '.toggle-switch',
+      '.theme-preset', '.music-ctrl-btn', '.btn-sm', '.btn-primary',
+      '.btn-send', '.btn-plus', '.btn-menu', '.avatar-upload-btn',
+      '.calendar-day', '.music-playlist-item', 'textarea', 'input[type="text"]',
+      'input[type="number"]', 'input[type="password"]', 'select', 'input[type="range"]'
+    ].join(', ');
+    
+    document.addEventListener('click', function(e) {
+      const target = e.target;
+      if (target.closest(clickableSelector)) {
+        addClickEffect(e);
+      }
+    });
+    
+    document.addEventListener('touchstart', function(e) {
+      const target = e.target;
+      if (target.closest(clickableSelector)) {
+        addClickEffect(e);
+      }
+    }, { passive: true });
+  }
+
+  // ========== 新增：设置自定义提示音上传 ==========
+  function setupCustomSoundUpload() {
+    const soundSelect = $('soundSelect');
+    if (!soundSelect) return;
+    
+    // 添加自定义选项
+    let customOpt = soundSelect.querySelector('option[value="custom"]');
+    if (!customOpt) {
+      customOpt = document.createElement('option');
+      customOpt.value = 'custom';
+      customOpt.textContent = customSoundName || '自定义提示音';
+      soundSelect.appendChild(customOpt);
+    }
+    
+    // 更新自定义选项的文本
+    if (customOpt) {
+      customOpt.textContent = customSoundName || '自定义提示音';
+    }
+    
+    // 更新显示名称
+    const nameDisplay = $('customSoundNameDisplay');
+    if (nameDisplay) {
+      if (customSoundData) {
+        nameDisplay.textContent = '已设置: ' + (customSoundName || '自定义提示音');
+      } else {
+        nameDisplay.textContent = '未设置自定义提示音';
+      }
+    }
+    
+    // 绑定上传按钮事件
+    const uploadBtn = $('btnUploadCustomSound');
+    const fileInput = $('customSoundInput');
+    if (uploadBtn && fileInput) {
+      uploadBtn.onclick = function() {
+        fileInput.click();
+      };
+      
+      fileInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        if (!file.type.match(/audio\/(mpeg|mp3)/)) {
+          showToast('请选择MP3文件');
+          return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          customSoundData = ev.target.result;
+          customSoundName = file.name.replace(/\.(mp3|mpeg)$/i, '');
+          
+          // 更新自定义选项的文本
+          const customOpt = soundSelect.querySelector('option[value="custom"]');
+          if (customOpt) {
+            customOpt.textContent = customSoundName;
+          }
+          
+          // 自动切换到自定义提示音
+          soundSelect.value = 'custom';
+          soundType = 'custom';
+          
+          const nameDisplay = $('customSoundNameDisplay');
+          if (nameDisplay) {
+            nameDisplay.textContent = '已设置: ' + customSoundName;
+          }
+          
+          showToast('✅ 自定义提示音已设置');
+          autoSave();
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+  }
+  // ========== 双重保险 autoSave ==========
+  function autoSave() { 
+    const data = JSON.stringify({ 
+      wordBank, sentenceGroups, letterHistory, diaryEntries, pendingReply, 
+      dreamAvatar, myAvatar, chatBg, bgBlur, customEmojis, dreamNudges, myNudges, 
+      dreamMsgCount, autoSendEnabled, autoSendInterval, soundType, stats, quotes, 
+      myName, dreamName, tarotHistory, replyDelayHours, letterDraft, lockPassword, 
+      readStyle, readDelay, msgGap, avatarShape, bubbleRadius, leftBubbleColor, 
+      rightBubbleColor, dndEnabled, replyMin, replyMax, musicPlaylist, currentMusicIndex, 
+      musicMode, musicVolume, bgSolidColor, fontWeight, textColor, bgRunEnabled, 
+      bgNotifyEnabled, currentGroup, selectedFont, customSoundData, customSoundName,
+      chatHTML: chatMessages.innerHTML 
+    }); 
+    try { localStorage.setItem(STORAGE_KEY, data); } catch(e) {} 
+    try { sessionStorage.setItem(STORAGE_KEY, data); } catch(e) {} 
+  }
+
+  // ========== 双重保险 autoLoad ==========
+  function autoLoad() { 
+    let s = localStorage.getItem(STORAGE_KEY); 
+    if (!s) s = sessionStorage.getItem(STORAGE_KEY); 
+    if (s) { 
+      try { 
+        const d = JSON.parse(s); 
+        wordBank = d.wordBank || wordBank; 
+        sentenceGroups = d.sentenceGroups || { '默认': ['今天天气不错', '我刚好也在想你', '这句话让我想起了黄昏', '无论多远心都在'] }; 
+        currentGroup = d.currentGroup || '默认'; 
+        letterHistory = d.letterHistory || []; 
+        diaryEntries = d.diaryEntries || []; 
+        pendingReply = d.pendingReply || null; 
+        dreamAvatar = d.dreamAvatar || null; 
+        myAvatar = d.myAvatar || null; 
+        chatBg = d.chatBg || null; 
+        bgBlur = d.bgBlur || 0; 
+        customEmojis = d.customEmojis || []; 
+        dreamNudges = d.dreamNudges || ['梦角拍了拍我', '梦角亲了亲我', '梦角抱了抱我']; 
+        myNudges = d.myNudges || ['我拍了拍梦角', '我亲了亲梦角', '我抱了抱梦角']; 
+        dreamMsgCount = d.dreamMsgCount || 0; 
+        autoSendEnabled = d.autoSendEnabled || false; 
+        autoSendInterval = d.autoSendInterval || 5; 
+        soundType = d.soundType || 'ding'; 
+        stats = d.stats || { dreamMessages: 0, dreamNudges: 0, dreamEmojis: 0, lettersSent: 0, diaryEntries: 0, streakDays: 1, lastActiveDate: '', firstActiveDate: '' }; 
+        quotes = d.quotes || []; 
+        myName = d.myName || '我'; 
+        dreamName = d.dreamName || '梦角'; 
+        tarotHistory = d.tarotHistory || []; 
+        replyDelayHours = d.replyDelayHours || 22; 
+        letterDraft = d.letterDraft || ''; 
+        lockPassword = d.lockPassword || ''; 
+        readStyle = d.readStyle || '已读'; 
+        readDelay = d.readDelay || 2; 
+        msgGap = d.msgGap || 8; 
+        avatarShape = d.avatarShape || '50%'; 
+        bubbleRadius = d.bubbleRadius || 18; 
+        leftBubbleColor = d.leftBubbleColor || '#ffffff'; 
+        rightBubbleColor = d.rightBubbleColor || '#1c1c1e'; 
+        dndEnabled = d.dndEnabled || false; 
+        replyMin = d.replyMin || 2; 
+        replyMax = d.replyMax || 5; 
+        musicPlaylist = d.musicPlaylist || []; 
+        currentMusicIndex = d.currentMusicIndex || -1; 
+        musicMode = d.musicMode || 'order'; 
+        musicVolume = d.musicVolume !== undefined ? d.musicVolume : 0.7; 
+        bgSolidColor = d.bgSolidColor || '#f4f3f0'; 
+        fontWeight = d.fontWeight || 400; 
+        textColor = d.textColor || '#1c1c1e'; 
+        bgRunEnabled = d.bgRunEnabled !== undefined ? d.bgRunEnabled : true; 
+        bgNotifyEnabled = d.bgNotifyEnabled !== undefined ? d.bgNotifyEnabled : true; 
+        selectedFont = d.selectedFont || 'default'; 
+        customSoundData = d.customSoundData || null; 
+        customSoundName = d.customSoundName || '自定义提示音'; 
+        
+        headerName.textContent = dreamName; 
+        document.body.style.background = bgSolidColor; 
+        if (chatBg) { 
+          chatMessages.style.backgroundImage = `url(${chatBg})`; 
+          chatMessages.style.backgroundSize = 'cover'; 
+          chatMessages.style.backgroundPosition = 'center'; 
+          chatMessages.style.filter = `blur(${bgBlur}px)`; 
+        } 
+        document.documentElement.style.setProperty('--msg-gap', msgGap + 'px'); 
+        document.documentElement.style.setProperty('--avatar-shape', avatarShape); 
+        document.documentElement.style.setProperty('--bubble-left-radius', bubbleRadius + 'px'); 
+        document.documentElement.style.setProperty('--bubble-right-radius', bubbleRadius + 'px'); 
+        document.documentElement.style.setProperty('--bubble-left', leftBubbleColor); 
+        document.documentElement.style.setProperty('--bubble-right', rightBubbleColor); 
+        document.documentElement.style.setProperty('--font-weight', fontWeight); 
+        document.documentElement.style.setProperty('--text-color', textColor); 
+        document.body.style.fontWeight = fontWeight; 
+        document.body.style.color = textColor; 
+        const fonts = { 
+          default: '-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif', 
+          yahei: '"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif', 
+          youyuan: '"YouYuan","幼圆","PingFang SC",sans-serif', 
+          kaiti: '"KaiTi","楷体","PingFang SC",serif', 
+          heiti: '"SimHei","黑体","PingFang SC",sans-serif', 
+          fangsong: '"FangSong","仿宋","PingFang SC",serif', 
+          songti: '"SimSun","宋体","PingFang SC",serif', 
+          cursive: '"Comic Sans MS",cursive' 
+        }; 
+        document.documentElement.style.setProperty('--font-chat', fonts[selectedFont] || fonts.default); 
+        if (d.chatHTML) chatMessages.innerHTML = d.chatHTML; 
+        
+        // 恢复声音选择
+        const soundSelect = $('soundSelect');
+        if (soundSelect) {
+          soundSelect.value = soundType;
+          // 确保自定义选项存在
+          if (soundType === 'custom' && !soundSelect.querySelector('option[value="custom"]')) {
+            const customOpt = document.createElement('option');
+            customOpt.value = 'custom';
+            customOpt.textContent = customSoundName || '自定义提示音';
+            soundSelect.appendChild(customOpt);
+          }
+        }
+        
+        rebindMsgEvents(); 
+        updateHeaderMoodDisplay(); 
+        renderNudgeUI(); 
+        refreshAllAvatars(); 
+        updateGroupSelect(); 
+        if (pendingReply && !pendingReply.read) checkPendingReply(); 
+        if (lockPassword) showLockScreen(); 
+      } catch (e) {} 
+    }
+  }
+
+  function updateHeaderMoodDisplay() { const today = new Date().toDateString(); const todayEntries = diaryEntries.filter(e => e.author === dreamName && new Date(e.time).toDateString() === today); headerMood.textContent = todayEntries.length > 0 ? todayEntries[todayEntries.length - 1].text : '今天还没有记录心情'; }
+  function updateAllNames() { headerName.textContent = dreamName; typingHeader.textContent = dreamName + '正在输入...'; if ($('callBarName')) $('callBarName').textContent = dreamName; if ($('callFullName')) $('callFullName').textContent = dreamName; if ($('diceLabelDream')) $('diceLabelDream').textContent = dreamName; if ($('diceLabelMe')) $('diceLabelMe').textContent = myName; renderNudgeUI(); autoSave(); }
+  function updateDynamicMood() { const h = new Date().getHours(); let dotClass; if (h >= 6 && h < 12) { dotClass = 'sunny'; } else if (h >= 12 && h < 18) { dotClass = 'sunny'; } else if (h >= 18 && h < 22) { dotClass = 'chill'; } else { dotClass = 'night'; } moodDot.className = 'mood-dot ' + dotClass; }
+  function renderNudgeUI() { const dreamList = $('dreamNudgeList'), myList = $('myNudgeList'); if (!dreamList || !myList) return; dreamList.innerHTML = dreamNudges.map((n, i) => `<span class="nudge-btn" data-nudge="${n}">${n}<span class="nudge-del" data-index="${i}">×</span></span>`).join(''); myList.innerHTML = myNudges.map((n, i) => `<span class="nudge-btn" data-nudge="${n}">${n}<span class="nudge-del" data-index="${i}">×</span></span>`).join(''); document.querySelectorAll('.nudge-btn').forEach(b => b.onclick = function() { addSystemMsg(this.dataset.nudge); $('emojiModal').style.display = 'none'; }); document.querySelectorAll('.nudge-del').forEach(d => d.onclick = function(e) { e.stopPropagation(); const list = this.parentNode.parentNode === dreamList ? dreamNudges : myNudges; list.splice(parseInt(this.dataset.index), 1); renderNudgeUI(); autoSave(); }); }
+  
+  function rebindMsgEvents() { chatMessages.querySelectorAll('.message-row').forEach(row => { const b = row.querySelector('.bubble'); if (b) { b.addEventListener('contextmenu', function(e) { e.preventDefault(); showContextMenu(e, row); }); b.addEventListener('touchstart', function(e) { this._ts = Date.now(); }); b.addEventListener('touchend', function(e) { if (Date.now() - this._ts > 500) { e.preventDefault(); showContextMenu(e, row); } }); } }); }
+  
+  function showContextMenu(e, row) { e.preventDefault(); const contextMenu = document.getElementById('contextMenu'); if (!contextMenu) return; contextMenu.innerHTML = ''; const add = (t, cb) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { cb(); contextMenu.style.display = 'none'; }; contextMenu.appendChild(b); }; add('复制', () => { const t = row.querySelector('.bubble').textContent; if (t) navigator.clipboard.writeText(t).then(() => showToast('已复制')); }); add('引用', () => { quotedMessage = { text: row.querySelector('.bubble').textContent }; $('quoteText').textContent = quotedMessage.text.substring(0, 30); $('quotePreview').style.display = 'flex'; }); add('收藏', () => { let t = row.querySelector('.bubble').textContent; if (row.querySelector('.bubble img')) t = '[图片]'; if (row.classList.contains('left')) { quotes.push({ text: t, time: new Date().toLocaleString() }); showToast('已收藏'); autoSave(); } }); add('删除', () => { if (confirm('删除？')) { row.remove(); autoSave(); } }); contextMenu.style.display = 'block'; contextMenu.style.left = Math.min((e.touches ? e.touches[0].clientX : e.clientX), window.innerWidth - 140) + 'px'; contextMenu.style.top = Math.min((e.touches ? e.touches[0].clientY : e.clientY), window.innerHeight - 180) + 'px'; }
+
+  function addMessage(type, content) { 
+    const row = document.createElement('div'); 
+    row.className = 'message-row ' + (type === 'right' ? 'right' : 'left'); 
+    const av = document.createElement('div'); 
+    av.className = 'msg-avatar'; 
+    av.style.borderRadius = avatarShape; 
+    applyAvatar(av, type === 'left' ? dreamAvatar : myAvatar, type === 'left' ? '◇' : '◉'); 
+    const wrap = document.createElement('div'); 
+    wrap.className = 'bubble-wrap'; 
+    const bubble = document.createElement('div'); 
+    bubble.className = 'bubble'; 
+    if (content.startsWith('img:')) { 
+      const img = document.createElement('img'); 
+      img.src = content.substring(4); 
+      img.className = 'bubble-img'; 
+      bubble.style.background = 'transparent'; 
+      bubble.style.border = 'none'; 
+      bubble.style.padding = '0'; 
+      bubble.style.borderRadius = '0'; 
+      bubble.appendChild(img); 
+    } else { 
+      bubble.textContent = content; 
+    } 
+    const actions = document.createElement('div'); 
+    actions.className = 'bubble-actions'; 
+    actions.innerHTML = '<button>✎</button><button>✕</button><button>❞</button><button>◈</button>'; 
+    wrap.appendChild(actions); 
+    wrap.appendChild(bubble); 
+    if (quotedMessage && type === 'right') { 
+      const q = document.createElement('div'); 
+      q.style.cssText = 'font-size:10px;color:#8e8e93;background:#f0f0ee;padding:2px 8px;border-radius:6px;margin-bottom:2px;'; 
+      q.textContent = quotedMessage.text.substring(0, 40); 
+      wrap.insertBefore(q, bubble); 
+      quotedMessage = null; 
+      $('quotePreview').style.display = 'none'; 
+    } 
+    row.appendChild(av); 
+    row.appendChild(wrap); 
+    chatMessages.appendChild(row); 
+    scrollBottom(); 
+    playNewMsgSound(); 
+    const rs = document.createElement('span'); 
+    rs.className = 'read-status'; 
+    rs.textContent = '未读'; 
+    wrap.appendChild(rs); 
+    setTimeout(() => { 
+      rs.textContent = readStyle; 
+      rs.classList.add('show'); 
+    }, readDelay * 1000); 
+    if (type === 'left') { 
+      dreamMsgCount++; 
+      stats.dreamMessages++; 
+    } 
+    autoSave(); 
+  }
+  
+  function addSystemMsg(text) { const d = document.createElement('div'); d.className = 'system-msg'; d.textContent = text; chatMessages.appendChild(d); scrollBottom(); autoSave(); }
+  
+  function handleSend() { const c = msgInput.value.trim(); if (!c) return; addMessage('right', c); msgInput.value = ''; msgInput.focus(); if (!isWaitingReply) triggerAutoReply(); }
+  
+  function triggerAutoReply() { 
+    if (dndEnabled && (new Date().getHours() >= 22 || new Date().getHours() < 8)) return; 
+    isWaitingReply = true; 
+    btnSend.disabled = true; 
+    typingHeader.style.display = 'block'; 
+    typingHeader.textContent = dreamName + '正在输入...'; 
+    setTimeout(() => { 
+      typingHeader.style.display = 'none'; 
+      if (dreamMsgCount > 0 && dreamMsgCount % 5 === 0) { 
+        addSystemMsg(dreamNudges[Math.floor(Math.random() * dreamNudges.length)]); 
+        stats.dreamNudges++; 
+      } else if (dreamMsgCount > 0 && dreamMsgCount % 7 === 0) { 
+        const allEmojis = [...elegantEmojis, ...customEmojis]; 
+        const e = allEmojis[Math.floor(Math.random() * allEmojis.length)]; 
+        addMessage('left', e.startsWith('data:') ? 'img:' + e : e); 
+        stats.dreamEmojis++; 
+      } else { 
+        addMessage('left', getReply()); 
+      } 
+      isWaitingReply = false; 
+      btnSend.disabled = false; 
+    }, (replyMin + Math.random() * (replyMax - replyMin)) * 1000); 
+  }
+  
+  function autoSendMessage() { 
+    if (!autoSendEnabled || (dndEnabled && (new Date().getHours() >= 22 || new Date().getHours() < 8))) return; 
+    const r = Math.random(); 
+    if (r < 0.2) { 
+      addSystemMsg(dreamNudges[Math.floor(Math.random() * dreamNudges.length)]); 
+      stats.dreamNudges++; 
+    } else if (r < 0.35) { 
+      const allEmojis = [...elegantEmojis, ...customEmojis]; 
+      const e = allEmojis[Math.floor(Math.random() * allEmojis.length)]; 
+      addMessage('left', e.startsWith('data:') ? 'img:' + e : e); 
+      stats.dreamEmojis++; 
+    } else { 
+      addMessage('left', getReply()); 
+    } 
+    playNewMsgSound(); 
+    showToast(`💬 ${dreamName}发来消息`); 
+    if (bgNotifyEnabled && Notification.permission === 'granted') new Notification('梦角传讯', { body: `${dreamName}发来了新消息 ✦` }); 
+    autoSave(); 
+  }
+  
+  function startAutoSend() { if (autoSendTimer) clearInterval(autoSendTimer); if (autoSendEnabled) autoSendTimer = setInterval(autoSendMessage, autoSendInterval * 60000); }
+  function updateGroupSelect() { const sel = $('groupSelect'); if (!sel) return; sel.innerHTML = ''; Object.keys(sentenceGroups).forEach(g => { const opt = document.createElement('option'); opt.value = g; opt.textContent = g; if (g === currentGroup) opt.selected = true; sel.appendChild(opt); }); renderCards(); }
+  function renderCards() { const container = $('wordBankDisplay'); if (container) { container.innerHTML = ''; wordBank.forEach((w, i) => { const s = document.createElement('span'); s.className = 'word-item'; s.textContent = w; s.onclick = () => { if (confirm(`删除「${w}」？`)) { wordBank.splice(i, 1); renderCards(); autoSave(); } }; container.appendChild(s); }); } const list = $('sentenceList'); if (list) { const cards = sentenceGroups[currentGroup] || []; list.innerHTML = cards.map((s, i) => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px;">${s}<button data-index="${i}" style="border:none;background:none;cursor:pointer;">×</button></div>`).join(''); list.querySelectorAll('button').forEach(b => b.onclick = function() { const cards = sentenceGroups[currentGroup] || []; cards.splice(parseInt(this.dataset.index), 1); renderCards(); autoSave(); }); } }
+  
+  function startCall(direction) { if (callActive) return; callDirection = direction || 'incoming'; callFullscreen.style.display = 'flex'; applyAvatar($('callFullAvatar'), dreamAvatar, '◇'); $('callFullName').textContent = dreamName; if (callDirection === 'incoming') { callHint.textContent = '邀请你语音通话...'; $('btnAcceptCall').style.display = 'flex'; $('btnRejectCall').style.display = 'flex'; } else { callHint.textContent = '正在呼叫' + dreamName + '...'; $('btnAcceptCall').style.display = 'none'; $('btnRejectCall').style.display = 'flex'; const dreamDecision = Math.random(); if (dreamDecision < 0.5) { callTimeoutTimer = setTimeout(() => { acceptCall(); }, 1500 + Math.random() * 2500); } else if (dreamDecision < 0.75) { callTimeoutTimer = setTimeout(() => { hangUpCall(); addSystemMsg('对方拒绝了通话'); }, 2000 + Math.random() * 3000); } else { callTimeoutTimer = setTimeout(() => { hangUpCall(); addSystemMsg('对方暂时无法接听'); }, 8000 + Math.random() * 4000); } } }
+  function acceptCall() { if (callTimeoutTimer) clearTimeout(callTimeoutTimer); callFullscreen.style.display = 'none'; callActive = true; callSeconds = 0; callBar.style.display = 'flex'; applyAvatar($('callBarAvatar'), dreamAvatar, '◇'); $('callBarName').textContent = dreamName; callTimerInterval = setInterval(() => { callSeconds++; $('callTimer').textContent = formatTime(callSeconds); }, 1000); showToast('☏ 通话中'); }
+  function hangUpCall() { if (callTimeoutTimer) clearTimeout(callTimeoutTimer); callActive = false; callBar.style.display = 'none'; callFullscreen.style.display = 'none'; if (callTimerInterval) clearInterval(callTimerInterval); callSeconds = 0; }
+  function randomCall() { if (callActive || (dndEnabled && (new Date().getHours() >= 22 || new Date().getHours() < 8))) { scheduleNextCall(); return; } startCall('incoming'); callTimeoutTimer = setTimeout(() => { if (callFullscreen.style.display === 'flex') { hangUpCall(); addSystemMsg('未接来电'); } }, 15000); scheduleNextCall(); }
+  function scheduleNextCall() { if (callAutoTimer) clearTimeout(callAutoTimer); callAutoTimer = setTimeout(randomCall, (1 + Math.random() * 1440) * 60000); }
+  function startCrop(file, target) { cropTarget = target; cropScale = 1; cropTranslateX = 0; cropTranslateY = 0; const reader = new FileReader(); reader.onload = function(e) { const img = $('cropImg'); img.src = e.target.result; img.onload = function() { const container = $('cropContainer'); const cw = container.clientWidth; const ch = container.clientHeight; const iw = img.naturalWidth; const ih = img.naturalHeight; cropScale = Math.min(cw/iw, ch/ih); cropTranslateX = 0; cropTranslateY = 0; img.style.transform = `translate(calc(-50% + ${cropTranslateX}px), calc(-50% + ${cropTranslateY}px)) scale(${cropScale})`; $('cropZoom').value = cropScale; $('cropOverlay').style.display = 'flex'; }; }; reader.readAsDataURL(file); }
+  function updateCropTransform() { $('cropImg').style.transform = `translate(calc(-50% + ${cropTranslateX}px), calc(-50% + ${cropTranslateY}px)) scale(${cropScale})`; }
+
+  function getCroppedImage() {
+    const img = $('cropImg'); const container = $('cropContainer');
+    const size = Math.min(container.clientWidth, container.clientHeight);
+    const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d'); ctx.beginPath(); ctx.arc(size/2, size/2, size/2, 0, Math.PI*2); ctx.clip();
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scaleX = iw / img.clientWidth, scaleY = ih / img.clientHeight;
+    const imgRect = img.getBoundingClientRect(), containerRect = container.getBoundingClientRect();
+    const offsetX = (containerRect.left + size/2) - (imgRect.left + imgRect.width/2);
+    const offsetY = (containerRect.top + size/2) - (imgRect.top + imgRect.height/2);
+    const sx = (iw/2) - (size/2 * scaleX) - (offsetX * scaleX / cropScale);
+    const sy = (ih/2) - (size/2 * scaleY) - (offsetY * scaleY / cropScale);
+    const sw = size * scaleX / cropScale, sh = size * scaleY / cropScale;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+    return canvas.toDataURL('image/jpeg', 0.8);
+  }
+
+  function updateMusicUI() { if (!musicPlaylist.length || currentMusicIndex < 0) return; const song = musicPlaylist[currentMusicIndex]; if ($('musicSongTitle')) $('musicSongTitle').textContent = song.name; if ($('musicMiniTitle')) $('musicMiniTitle').textContent = song.name; renderMusicPlaylist(); $('musicPlayer').style.display = 'block'; }
+  function playSong(index) { if (index < 0 || index >= musicPlaylist.length) return; if (musicAudio) { musicAudio.pause(); musicAudio = null; } currentMusicIndex = index; musicAudio = new Audio(musicPlaylist[currentMusicIndex].data); musicAudio.volume = musicVolume; musicAudio.onended = () => playNext(); musicAudio.play().catch(() => {}); musicPlaying = true; if ($('musicPlayPauseBtn')) $('musicPlayPauseBtn').textContent = '‖'; if ($('musicMiniPlay')) $('musicMiniPlay').textContent = '‖'; updateMusicUI(); }
+  function playNext() { if (musicPlaylist.length === 0) return; if (musicMode === 'shuffle') { let ni = Math.floor(Math.random() * musicPlaylist.length); while (ni === currentMusicIndex && musicPlaylist.length > 1) ni = Math.floor(Math.random() * musicPlaylist.length); playSong(ni); } else if (musicMode === 'repeat') { playSong(currentMusicIndex); } else { let ni = currentMusicIndex + 1; if (ni >= musicPlaylist.length) ni = 0; playSong(ni); } }
+  function playPrevious() { if (musicPlaylist.length === 0) return; let ni = currentMusicIndex - 1; if (ni < 0) ni = musicPlaylist.length - 1; playSong(ni); }
+  function toggleMusicPlay() { if (!musicAudio || !musicAudio.src) { showToast('请先添加歌曲'); return; } if (musicPlaying) { musicAudio.pause(); musicPlaying = false; if ($('musicPlayPauseBtn')) $('musicPlayPauseBtn').textContent = '▶'; if ($('musicMiniPlay')) $('musicMiniPlay').textContent = '▶'; } else { musicAudio.play().catch(() => {}); musicPlaying = true; if ($('musicPlayPauseBtn')) $('musicPlayPauseBtn').textContent = '‖'; if ($('musicMiniPlay')) $('musicMiniPlay').textContent = '‖'; } }
+  function renderMusicPlaylist() { const pl = $('musicPlaylist'); if (!pl) return; pl.innerHTML = musicPlaylist.map((s, i) => `<div class="music-playlist-item${i===currentMusicIndex?' active':''}" data-index="${i}"><span class="pl-edit" data-index="${i}">✎</span><span style="flex:1;cursor:pointer;">${s.name}</span><span class="pl-del" data-index="${i}">×</span></div>`).join(''); pl.querySelectorAll('.pl-del').forEach(b => b.onclick = function(e) { e.stopPropagation(); musicPlaylist.splice(parseInt(this.dataset.index), 1); updateMusicUI(); autoSave(); }); pl.querySelectorAll('.pl-edit').forEach(b => b.onclick = function(e) { e.stopPropagation(); const newName = prompt('修改歌曲名:', musicPlaylist[parseInt(this.dataset.index)].name); if (newName && newName.trim()) { musicPlaylist[parseInt(this.dataset.index)].name = newName.trim(); updateMusicUI(); autoSave(); } }); }
+  function addMusicFiles(files) { let added = 0; Array.from(files).forEach(file => { const reader = new FileReader(); reader.onload = function(e) { let name = file.name.replace(/\.(mp3|mpeg|wav|ogg|aac|m4a)$/i, ''); if (name.length > 25) name = name.substring(0, 22) + '...'; musicPlaylist.push({ name: name, data: e.target.result }); added++; if (added === files.length) { autoSave(); updateMusicUI(); if (!musicAudio || !musicPlaying) playSong(musicPlaylist.length - 1); showToast(`✅ 已添加 ${added} 首`); } }; reader.readAsDataURL(file); }); }
+  function dailyDreamMood() { const today = new Date().toDateString(); if (stats.lastActiveDate !== today) { const mood = getRandomMood(); diaryEntries.push({ author: dreamName, text: mood, time: new Date().toLocaleString() }); headerMood.textContent = mood; stats.diaryEntries++; stats.lastActiveDate = today; updateHeaderMoodDisplay(); autoSave(); } }
+  function checkPendingReply() { if (pendingReply && !pendingReply.read) { const t = new Date(pendingReply.time).getTime(); if (Date.now() >= t) { showToast(`📬 ${dreamName}回信了！`); } else setTimeout(() => { if (pendingReply && !pendingReply.read) { showToast(`📬 ${dreamName}回信了！`); } }, t - Date.now()); } }
+  function renderCalendar() { const now = new Date(); calYear = calYear || now.getFullYear(); calMonth = calMonth !== undefined ? calMonth : now.getMonth(); $('calMonthLabel').textContent = `${calYear}年${calMonth+1}月`; const grid = $('calendarGrid'); const fd = new Date(calYear, calMonth, 1).getDay(); const dim = new Date(calYear, calMonth + 1, 0).getDate(); let html = '日一二三四五六'.split('').map(d => `<div>${d}</div>`).join(''); for (let i = 0; i < fd; i++) html += '<div></div>'; const diaryDates = new Set(diaryEntries.map(e => new Date(e.time).toDateString())); for (let d = 1; d <= dim; d++) { const ds = new Date(calYear, calMonth, d).toDateString(); html += `<div class="calendar-day${ds===new Date().toDateString()?' today':''}${ds===selectedDiaryDate?' selected':''}${diaryDates.has(ds)?' has-diary':''}" data-date="${ds}">${d}</div>`; } grid.innerHTML = html; grid.querySelectorAll('.calendar-day').forEach(el => el.onclick = function() { if (this.dataset.date) { selectedDiaryDate = this.dataset.date; renderCalendar(); renderDiaryDayDetail(); } }); }
+  function renderDiaryDayDetail() { const entries = diaryEntries.filter(e => new Date(e.time).toDateString() === selectedDiaryDate); $('diaryDayDetail').innerHTML = entries.length ? entries.map(e => `<div><strong>${e.author}</strong>: ${e.text}</div>`).join('') : '暂无记录'; }
+  function renderQuotes() { $('quotesList').innerHTML = quotes.length ? quotes.map((q, i) => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px;">${q.text}<button data-index="${i}" style="border:none;background:none;cursor:pointer;">×</button></div>`).join('') : '暂无'; }
+  function renderStats() { $('statsContent').innerHTML = [`💬 ${dreamName}消息: ${stats.dreamMessages}`, `🫂 拍一拍: ${stats.dreamNudges}`, `😊 表情: ${stats.dreamEmojis}`, `✉️ 信件: ${stats.lettersSent}`, `📖 心情: ${stats.diaryEntries}`, `🔥 互动: ${stats.streakDays}天`].map(s => `<div style="padding:4px 0;font-size:11px;">${s}</div>`).join(''); }
+  function drawTarot(n) { const s = [...tarotDeck].sort(() => Math.random() - 0.5); const drawn = s.slice(0, n).map(c => ({ name: c, reversed: Math.random() > 0.5 })); $('tarotCards').innerHTML = drawn.map(c => `<span style="display:inline-block;padding:8px;margin:4px;background:#fafaf8;border-radius:8px;">${c.name}<br><small>${c.reversed?'⇩逆':'⇧正'}</small></span>`).join(''); $('tarotMeaning').textContent = drawn.map(c => `${c.name}: ${tarotMeanings[c.name]}`).join(' | '); tarotHistory.push({ cards: drawn, time: new Date().toLocaleString() }); $('tarotHistory').innerHTML = tarotHistory.slice(-3).map(h => `<div style="font-size:10px;">${h.time}: ${h.cards.map(c=>c.name).join(',')}</div>`).join(''); autoSave(); }
+  function updateLetterCount() { $('letterCount').textContent = $('letterPaper').innerText.length + '字'; }
+  function renderLetterHistory() { $('letterHistory').innerHTML = letterHistory.length ? letterHistory.map(l => `<div style="font-size:10px;">${l.from}: ${l.text.substring(0,20)}... ${l.time}</div>`).join('') : '暂无'; }
+  function showLockScreen() { isLocked = true; lockScreen.style.display = 'flex'; lockInput.value = ''; lockInput.focus(); }
+  function hideLockScreen() { isLocked = false; lockScreen.style.display = 'none'; }
+  function openModal(id) { $(id).style.display = 'flex'; }
+  function closeModal(id) { $(id).style.display = 'none'; }
+  
+  // ==================== 事件绑定 ====================
+  msgInput.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+  btnSend.onclick = handleSend;
+  $('btnPlus').onclick = () => { $('emojiModal').style.display = 'flex'; renderEmojiGrid(); renderNudgeUI(); };
+  $('btnCloseEmoji').onclick = () => closeModal('emojiModal');
+  $('quoteClose').onclick = () => { $('quotePreview').style.display = 'none'; quotedMessage = null; };
+  document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e) { if (e.target === o) o.style.display = 'none'; }));
+  document.addEventListener('click', function(e) { if (!e.target.closest('.bubble')) { const cm = $('contextMenu'); if (cm) cm.style.display = 'none'; } });
+
+  function renderEmojiGrid() { const grid = $('emojiGrid'); grid.innerHTML = ''; elegantEmojis.forEach(e => { const span = document.createElement('span'); span.className = 'emoji-item'; span.textContent = e; span.onclick = function() { msgInput.value += e; msgInput.focus(); closeModal('emojiModal'); }; grid.appendChild(span); }); customEmojis.forEach(e => { const span = document.createElement('span'); span.className = 'emoji-item'; const img = document.createElement('img'); img.src = e; span.appendChild(img); span.onclick = function() { addMessage('right', 'img:' + e); closeModal('emojiModal'); }; grid.appendChild(span); }); }
+  $('btnAddEmoji').onclick = () => $('emojiFileInput').click();
+  $('emojiFileInput').onchange = function() { for (let f of this.files) { const r = new FileReader(); r.onload = function(e) { customEmojis.push(e.target.result); renderEmojiGrid(); autoSave(); }; r.readAsDataURL(f); } };
+  $('btnSaveDreamNudge').onclick = () => { const c = $('dreamNudgeInput').value.trim(); if (c && !dreamNudges.includes(c)) { dreamNudges.push(c); renderNudgeUI(); $('dreamNudgeInput').value = ''; showToast('已保存'); autoSave(); } };
+  $('btnSaveMyNudge').onclick = () => { const c = $('myNudgeInput').value.trim(); if (c && !myNudges.includes(c)) { myNudges.push(c); renderNudgeUI(); $('myNudgeInput').value = ''; showToast('已保存'); autoSave(); } };
+
+  // 菜单
+  $('btnOpenMenu').onclick = () => openModal('menuOverlay');
+  $('btnCloseMenu').onclick = () => closeModal('menuOverlay');
+  $('autoSendToggle').onclick = function() { autoSendEnabled = !autoSendEnabled; this.classList.toggle('active', autoSendEnabled); startAutoSend(); showToast(autoSendEnabled ? '⏰已开启' : '⏰已关闭'); autoSave(); };
+  $('autoSendInterval').onchange = function() { autoSendInterval = parseInt(this.value) || 5; startAutoSend(); autoSave(); };
+  $('dndToggle').onclick = function() { dndEnabled = !dndEnabled; this.classList.toggle('active', dndEnabled); showToast(dndEnabled ? '🌙勿扰开启' : '🌙勿扰关闭'); autoSave(); };
+  $('bgRunToggle').onclick = function() { bgRunEnabled = !bgRunEnabled; this.classList.toggle('active', bgRunEnabled); showToast(bgRunEnabled ? '⏳后台运行已开启' : '⏳后台运行已关闭'); autoSave(); };
+  $('bgNotifyToggle').onclick = function() { bgNotifyEnabled = !bgNotifyEnabled; this.classList.toggle('active', bgNotifyEnabled); showToast(bgNotifyEnabled ? '🔔后台弹窗已开启' : '🔔后台弹窗已关闭'); autoSave(); };
+
+  $('menuTarot').onclick = () => { openModal('tarotModal'); closeModal('menuOverlay'); $('tarotCards').innerHTML = ''; $('tarotMeaning').textContent = ''; };
+  $('btnCloseTarot').onclick = () => closeModal('tarotModal');
+  $('drawOne').onclick = () => drawTarot(1);
+  $('drawThree').onclick = () => drawTarot(3);
+  $('menuLetter').onclick = () => { openModal('letterModal'); closeModal('menuOverlay'); $('letterPaper').innerText = letterDraft; updateLetterCount(); };
+  $('btnCloseLetter').onclick = () => { letterDraft = $('letterPaper').innerText; autoSave(); closeModal('letterModal'); };
+  $('letterPaper').addEventListener('input', updateLetterCount);
+  $('replyDelaySlider').oninput = function() { replyDelayHours = parseInt(this.value); $('replyDelayLabel').textContent = replyDelayHours + 'h'; };
+  $('btnSendLetter').onclick = () => { const t = $('letterPaper').innerText.trim(); if (!t) return; letterHistory.push({ from: myName, text: t, time: new Date().toLocaleString() }); addMessage('right', '✉️ 信件已寄出'); $('letterPaper').innerText = ''; letterDraft = ''; closeModal('letterModal'); stats.lettersSent++; const replyText = getReply(); pendingReply = { text: '✉️ ' + replyText, time: new Date(Date.now() + replyDelayHours * 3600000).toLocaleString(), read: false }; autoSave(); setTimeout(() => { if (pendingReply && !pendingReply.read) { showToast(`📬 ${dreamName}回信了！`); autoSave(); } }, replyDelayHours * 3600000); };
+  $('menuDiary').onclick = () => { openModal('diaryModal'); closeModal('menuOverlay'); const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); selectedDiaryDate = now.toDateString(); renderCalendar(); renderDiaryDayDetail(); };
+  $('btnCloseDiary').onclick = () => closeModal('diaryModal');
+  $('calPrev').onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); };
+  $('calNext').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); };
+  $('diarySwitchMe').onclick = function() { diaryAuthor = myName; this.style.background = '#f0f0ee'; $('diarySwitchDream').style.background = '#fff'; };
+  $('diarySwitchDream').onclick = function() { diaryAuthor = dreamName; this.style.background = '#f0f0ee'; $('diarySwitchMe').style.background = '#fff'; };
+  $('btnSaveDiary').onclick = () => { const e = $('diaryInput').value.trim(); if (e) { diaryEntries.push({ author: diaryAuthor, text: e, time: new Date(selectedDiaryDate).toLocaleString() }); $('diaryInput').value = ''; stats.diaryEntries++; if (diaryAuthor === dreamName) { headerMood.textContent = e; } renderCalendar(); renderDiaryDayDetail(); updateHeaderMoodDisplay(); autoSave(); } };
+  $('menuCards').onclick = () => { openModal('cardModal'); closeModal('menuOverlay'); updateGroupSelect(); };
+  $('btnCloseCards').onclick = () => closeModal('cardModal');
+  $('cardTabWords').onclick = function() { this.style.background = '#f0f0ee'; $('cardTabSentences').style.background = '#fff'; $('wordPanel').style.display = 'block'; $('sentencePanel').style.display = 'none'; };
+  $('cardTabSentences').onclick = function() { this.style.background = '#f0f0ee'; $('cardTabWords').style.background = '#fff'; $('wordPanel').style.display = 'none'; $('sentencePanel').style.display = 'block'; updateGroupSelect(); };
+  $('groupSelect').addEventListener('change', function() { currentGroup = this.value; renderCards(); autoSave(); });
+  $('btnNewGroup').onclick = () => { const name = prompt('输入新分组名:'); if (name && name.trim() && !sentenceGroups[name.trim()]) { sentenceGroups[name.trim()] = []; currentGroup = name.trim(); updateGroupSelect(); autoSave(); } };
+  $('btnDelGroup').onclick = () => { if (currentGroup === '默认') { showToast('不能删除默认分组'); return; } if (confirm(`删除分组「${currentGroup}」？`)) { delete sentenceGroups[currentGroup]; currentGroup = '默认'; updateGroupSelect(); autoSave(); } };
+  $('btnAddWord').onclick = () => { const w = $('newWordInput').value.trim(); if (w && !wordBank.includes(w)) { wordBank.push(w); renderCards(); $('newWordInput').value = ''; autoSave(); } };
+  $('btnBatchAddWords').onclick = () => { const raw = $('batchWordInput').value; if (!raw.trim()) return; const lines = raw.split(/[\n\r]+/).map(s => s.trim()).filter(s => s.length > 0); if (!lines.length) return; const set = new Set(wordBank); let c = 0; lines.forEach(l => { if (!set.has(l)) { wordBank.push(l); set.add(l); c++; } }); renderCards(); $('batchWordInput').value = ''; showToast(`✅ 添加${c}个`); autoSave(); };
+  $('btnAddSentence').onclick = () => { const s = $('newSentenceInput').value.trim(); if (s) { if (!sentenceGroups[currentGroup]) sentenceGroups[currentGroup] = []; if (!sentenceGroups[currentGroup].includes(s)) { sentenceGroups[currentGroup].push(s); renderCards(); $('newSentenceInput').value = ''; autoSave(); } } };
+  $('btnBatchAddSentences').onclick = () => { const raw = $('batchSentenceInput').value; if (!raw.trim()) return; const lines = raw.split(/[\n\r]+/).map(s => s.trim()).filter(s => s.length); if (!lines.length) return; if (!sentenceGroups[currentGroup]) sentenceGroups[currentGroup] = []; const set = new Set(sentenceGroups[currentGroup]); let c = 0; lines.forEach(l => { if (!set.has(l)) { sentenceGroups[currentGroup].push(l); set.add(l); c++; } }); renderCards(); $('batchSentenceInput').value = ''; showToast(`✅ 添加${c}句`); autoSave(); };
+
+  // 设置
+  $('menuSettings').onclick = () => { 
+    openModal('settingsModal'); 
+    closeModal('menuOverlay'); 
+    $('setNameLeft').value = dreamName; 
+    $('setNameRight').value = myName; 
+    $('setReadStyle').value = readStyle; 
+    $('setReadDelay').value = readDelay; 
+    $('fontSizeSlider').value = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--base-font-size')) || 13; 
+    $('fontSizeLabel').textContent = $('fontSizeSlider').value + 'px'; 
+    $('avatarShapeSelect').value = avatarShape; 
+    $('soundSelect').value = soundType; 
+    $('bgSolidColor').value = bgSolidColor; 
+    $('bgBlurSlider').value = bgBlur; 
+    $('bgBlurLabel').textContent = bgBlur;
+    // 设置自定义提示音
+    setTimeout(() => setupCustomSoundUpload(), 100);
+  };
+  $('btnCloseSettings').onclick = () => closeModal('settingsModal');
+  $('btnSaveNames').onclick = () => { dreamName = $('setNameLeft').value.trim() || '梦角'; myName = $('setNameRight').value.trim() || '我'; updateAllNames(); showToast('✅已保存'); };
+  $('btnSaveLock').onclick = () => { lockPassword = $('setLockPwd').value; showToast(lockPassword ? '🔐已设置' : '🔓已取消'); autoSave(); };
+
+  // 字体大小
+  $('fontSizeSlider').addEventListener('input', function() { const val = parseInt(this.value); $('fontSizeLabel').textContent = val + 'px'; document.documentElement.style.setProperty('--base-font-size', val + 'px'); autoSave(); });
+  // 提示音选择
+  $('soundSelect').addEventListener('change', function() { 
+    soundType = this.value; 
+    if (soundType === 'custom' && !customSoundData) {
+      showToast('请先上传自定义提示音');
+    }
+    autoSave(); 
+  });
+  // 头像形状
+  $('avatarShapeSelect').addEventListener('change', function() { avatarShape = this.value; document.documentElement.style.setProperty('--avatar-shape', avatarShape); document.querySelectorAll('.msg-avatar').forEach(a => a.style.borderRadius = avatarShape); document.querySelectorAll('.chat-header-avatar').forEach(a => a.style.borderRadius = avatarShape); autoSave(); });
+  // 点击特效开关
+  ['animPressToggle','animGlowToggle','animPulseToggle','animParticleToggle','animSoundToggle','animVibToggle'].forEach(id => { 
+    const el = $(id);
+    if (el) {
+      el.onclick = function() { 
+        this.classList.toggle('active'); 
+        autoSave();
+      }; 
+    }
+  });
+
+  $('bgSolidColor').addEventListener('input', function() { bgSolidColor = this.value; document.body.style.background = bgSolidColor; autoSave(); });
+  $('bgBlurSlider').addEventListener('input', function() { bgBlur = parseInt(this.value); $('bgBlurLabel').textContent = bgBlur; if (chatBg) chatMessages.style.filter = `blur(${bgBlur}px)`; autoSave(); });
+  $('fontWeightSelect').addEventListener('change', function() { fontWeight = parseInt(this.value); document.documentElement.style.setProperty('--font-weight', fontWeight); document.body.style.fontWeight = fontWeight; autoSave(); });
+  $('textColorPicker').addEventListener('input', function() { textColor = this.value; document.documentElement.style.setProperty('--text-color', textColor); document.body.style.color = textColor; autoSave(); });
+  $('fontSelect').addEventListener('change', function() { selectedFont = this.value; const fonts = { default: '-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif', yahei: '"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif', youyuan: '"YouYuan","幼圆","PingFang SC",sans-serif', kaiti: '"KaiTi","楷体","PingFang SC",serif', heiti: '"SimHei","黑体","PingFang SC",sans-serif', fangsong: '"FangSong","仿宋","PingFang SC",serif', songti: '"SimSun","宋体","PingFang SC",serif', cursive: '"Comic Sans MS",cursive' }; document.documentElement.style.setProperty('--font-chat', fonts[selectedFont] || fonts.default); autoSave(); });
+
+  // 背景图
+  $('btnChangeBg').onclick = () => $('bgImageInput').click();
+  $('btnRemoveBg').onclick = () => { chatBg = null; chatMessages.style.backgroundImage = ''; chatMessages.style.filter = ''; showToast('背景已清除'); autoSave(); };
+  $('bgImageInput').onchange = function() { const f = this.files[0]; if (!f) return; const r = new FileReader(); r.onload = function(e) { chatBg = e.target.result; chatMessages.style.backgroundImage = `url(${chatBg})`; chatMessages.style.backgroundSize = 'cover'; chatMessages.style.backgroundPosition = 'center'; chatMessages.style.filter = `blur(${bgBlur}px)`; showToast('背景已更新'); autoSave(); }; r.readAsDataURL(f); };
+
+  // 头像裁剪
+  $('btnDreamAvatar').onclick = () => $('dreamAvatarInput').click();
+  $('dreamAvatarInput').onchange = function() { const f = this.files[0]; if (!f) return; startCrop(f, 'dream'); this.value = ''; };
+  $('btnMyAvatar').onclick = () => $('myAvatarInput').click();
+  $('myAvatarInput').onchange = function() { const f = this.files[0]; if (!f) return; startCrop(f, 'my'); this.value = ''; };
+  $('cropZoom').addEventListener('input', function() { cropScale = parseFloat(this.value); updateCropTransform(); });
+  $('btnCropCancel').onclick = () => { $('cropOverlay').style.display = 'none'; cropTarget = null; };
+  $('btnCropAccept').onclick = () => { const result = getCroppedImage(); if (cropTarget === 'dream') { dreamAvatar = result; refreshAllAvatars(); showToast('梦角头像已更新'); } else if (cropTarget === 'my') { myAvatar = result; refreshAllAvatars(); showToast('我的头像已更新'); } $('cropOverlay').style.display = 'none'; cropTarget = null; autoSave(); };
+  $('cropContainer').addEventListener('mousedown', function(e) { cropDragging = true; cropLastX = e.clientX; cropLastY = e.clientY; e.preventDefault(); });
+  $('cropContainer').addEventListener('touchstart', function(e) { if (e.touches.length === 1) { cropDragging = true; cropLastX = e.touches[0].clientX; cropLastY = e.touches[0].clientY; } });
+  window.addEventListener('mousemove', function(e) { if (!cropDragging) return; cropTranslateX += e.clientX - cropLastX; cropTranslateY += e.clientY - cropLastY; cropLastX = e.clientX; cropLastY = e.clientY; updateCropTransform(); });
+  window.addEventListener('touchmove', function(e) { if (!cropDragging || e.touches.length !== 1) return; cropTranslateX += e.touches[0].clientX - cropLastX; cropTranslateY += e.touches[0].clientY - cropLastY; cropLastX = e.touches[0].clientX; cropLastY = e.touches[0].clientY; updateCropTransform(); });
+  window.addEventListener('mouseup', function() { cropDragging = false; });
+  window.addEventListener('touchend', function() { cropDragging = false; });
+
+  // 音乐
+  $('menuMusic').onclick = () => { closeModal('menuOverlay'); $('musicPlayer').style.display = 'block'; updateMusicUI(); if (musicPlaylist.length === 0) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/mp3,audio/mpeg'; inp.multiple = true; inp.onchange = (e) => { if (e.target.files && e.target.files.length > 0) addMusicFiles(e.target.files); }; inp.click(); } };
+  $('musicPlayPauseBtn').onclick = toggleMusicPlay; $('musicMiniPlay').onclick = toggleMusicPlay;
+  $('musicPrevBtn').onclick = playPrevious; $('musicNextBtn').onclick = playNext;
+  $('musicModeBtn').onclick = function() { musicMode = musicMode === 'order' ? 'repeat' : musicMode === 'repeat' ? 'shuffle' : 'order'; updateMusicUI(); showToast(musicMode === 'order' ? '顺序' : musicMode === 'repeat' ? '单曲循环' : '随机'); autoSave(); };
+  $('musicVolumeBtn').onclick = function() { musicVolume = musicVolume > 0 ? 0 : 0.7; if (musicAudio) musicAudio.volume = musicVolume; updateMusicUI(); autoSave(); };
+  $('musicAddBtn').onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/mp3,audio/mpeg'; inp.multiple = true; inp.onchange = (e) => { if (e.target.files && e.target.files.length > 0) addMusicFiles(e.target.files); }; inp.click(); };
+  $('musicMiniBtn').onclick = function() { musicMini = !musicMini; if (musicMini) { $('musicPlayer').classList.add('mini'); } else { $('musicPlayer').classList.remove('mini'); } };
+  $('musicMiniExpand').onclick = function() { musicMini = !musicMini; if (musicMini) { $('musicPlayer').classList.add('mini'); } else { $('musicPlayer').classList.remove('mini'); } };
+  $('musicMiniClose').onclick = () => { if (musicAudio) { musicAudio.pause(); musicPlaying = false; } $('musicPlayer').style.display = 'none'; };
+  $('musicPlaylistBtn').onclick = () => { const pl = $('musicPlaylist'); if (pl) pl.style.display = pl.style.display === 'none' ? 'block' : 'none'; };
+  $('musicSongTitle').onclick = () => { if (currentMusicIndex >= 0 && musicPlaylist[currentMusicIndex]) { const newName = prompt('修改歌曲名:', musicPlaylist[currentMusicIndex].name); if (newName && newName.trim()) { musicPlaylist[currentMusicIndex].name = newName.trim(); updateMusicUI(); autoSave(); } } };
+  $('musicProgressBar').onclick = (e) => { if (!musicAudio || !musicAudio.duration) return; const rect = $('musicProgressBar').getBoundingClientRect(); const percent = (e.clientX - rect.left) / rect.width; musicAudio.currentTime = percent * musicAudio.duration; };
+
+  // 骰子
+  $('menuDice').onclick = () => { openModal('diceModal'); closeModal('menuOverlay'); $('diceResult').textContent = ''; bestOf3Scores = { me: 0, dream: 0 }; $('myDice').textContent = '⚀'; $('dreamDice').textContent = '⚀'; };
+  $('btnCloseDice').onclick = () => closeModal('diceModal');
+  $('diceModeCompare').onclick = function() { diceMode = 'compare'; this.style.background = '#f0f0ee'; $('diceModeBestOf3').style.background = '#fff'; };
+  $('diceModeBestOf3').onclick = function() { diceMode = 'bestof3'; this.style.background = '#f0f0ee'; $('diceModeCompare').style.background = '#fff'; };
+  $('btnRollDice').onclick = function() { const myDiceEl = $('myDice'), dreamDiceEl = $('dreamDice'); myDiceEl.classList.add('rolling'); dreamDiceEl.classList.add('rolling'); setTimeout(() => { const md = Math.floor(Math.random() * 6) + 1, dd = Math.floor(Math.random() * 6) + 1; const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅']; myDiceEl.textContent = diceFaces[md - 1]; dreamDiceEl.textContent = diceFaces[dd - 1]; myDiceEl.classList.remove('rolling'); dreamDiceEl.classList.remove('rolling'); if (diceMode === 'compare') { const r = md > dd ? `🎉${myName}赢` : md < dd ? `😔${dreamName}赢` : '🤝平局'; $('diceResult').textContent = r; addSystemMsg(`⬡ ${r}`); } else { if (md > dd) bestOf3Scores.me++; else if (dd > md) bestOf3Scores.dream++; $('diceResult').textContent = `${bestOf3Scores.me}:${bestOf3Scores.dream}`; if (bestOf3Scores.me >= 2) { $('diceResult').textContent = `🎉${myName}赢！`; bestOf3Scores = { me: 0, dream: 0 }; } else if (bestOf3Scores.dream >= 2) { $('diceResult').textContent = `😔${dreamName}赢`; bestOf3Scores = { me: 0, dream: 0 }; } } }, 500); };
+  $('menuRPS').onclick = () => { const m = Math.floor(Math.random() * 3), d = Math.floor(Math.random() * 3); const r = m === d ? '🤝平局' : (m === 0 && d === 1) || (m === 1 && d === 2) || (m === 2 && d === 0) ? `😔${dreamName}赢` : `🎉${myName}赢`; addSystemMsg(`■ 猜拳 ${r}`); closeModal('menuOverlay'); };
+  $('menuFortune').onclick = () => { alert('☯ 今日运势：' + ['大吉🎉', '中吉✨', '小吉🌟', '末吉🌤️', '凶💧'][Math.floor(Math.random() * 5)]); closeModal('menuOverlay'); };
+  $('menuCall').onclick = () => { startCall('outgoing'); closeModal('menuOverlay'); };
+  $('menuSearch').onclick = () => { openModal('searchModal'); closeModal('menuOverlay'); };
+  $('btnCloseSearch').onclick = () => closeModal('searchModal');
+  $('btnSearch').onclick = () => { const kw = $('searchInput').value.trim().toLowerCase(); if (!kw) return; const msgs = chatMessages.querySelectorAll('.message-row'); let f = 0; msgs.forEach(m => { if (m.querySelector('.bubble')?.textContent.toLowerCase().includes(kw)) { f++; m.querySelector('.bubble').style.outline = '2px solid #f5a623'; setTimeout(() => m.querySelector('.bubble').style.outline = '', 2000); } }); $('searchResults').textContent = f ? `找到${f}条` : '未找到'; };
+  $('menuQuotes').onclick = () => { openModal('quotesModal'); closeModal('menuOverlay'); renderQuotes(); };
+  $('btnCloseQuotes').onclick = () => closeModal('quotesModal');
+  $('btnExportQuotes').onclick = () => { if (!quotes.length) return showToast('暂无'); navigator.clipboard.writeText(quotes.map(q => q.text).join('\n')).then(() => showToast('已复制')); };
+  $('menuStats').onclick = () => { openModal('statsModal'); closeModal('menuOverlay'); renderStats(); };
+  $('btnCloseStats').onclick = () => closeModal('statsModal');
+
+  $('btnAcceptCall').onclick = acceptCall;
+  $('btnRejectCall').onclick = function() { hangUpCall(); if (callDirection === 'incoming') addSystemMsg('已拒绝'); };
+  $('btnHangUpBar').onclick = hangUpCall;
+  $('btnMuteCall').onclick = function() { this.textContent = this.textContent === '◇' ? '⊗' : '◇'; };
+  $('lockInput').addEventListener('input', function() { if (this.value.length >= 4) { if (this.value === lockPassword) hideLockScreen(); else lockError.textContent = '密码错误'; this.value = ''; } });
+  $('btnClearChat').onclick = () => { if (confirm('清空聊天？')) { chatMessages.innerHTML = ''; dreamMsgCount = 0; autoSave(); showToast('已清空'); } };
+  $('btnExportData').onclick = () => { const d = localStorage.getItem(STORAGE_KEY); if (d) { const b = new Blob([d], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '梦角传讯_备份.json'; a.click(); showToast('已导出'); } };
+  $('importDataInput').onchange = function() { const f = this.files[0]; if (!f) return; const r = new FileReader(); r.onload = function(e) { try { localStorage.setItem(STORAGE_KEY, e.target.result); sessionStorage.setItem(STORAGE_KEY, e.target.result); showToast('已导入，刷新中'); setTimeout(() => location.reload(), 500); } catch (ex) { showToast('格式错误'); } }; r.readAsText(f); };
+  $('btnResetAll').onclick = () => { if (confirm('⚠️重置所有数据？不可恢复！')) { localStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(STORAGE_KEY); showToast('已重置'); setTimeout(() => location.reload(), 500); } };
+  document.querySelectorAll('.theme-preset').forEach(p => p.onclick = function() { document.querySelectorAll('.theme-preset').forEach(x => x.classList.remove('active')); this.classList.add('active'); });
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register(URL.createObjectURL(new Blob([`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('push',e=>{e.waitUntil(self.registration.showNotification('梦角传讯',{body:e.data?e.data.text():'新消息 ✦'}));});`], { type: 'application/javascript' }))); }
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+
+  function updateStatusTime() { $('statusTime').textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); }
+  updateStatusTime(); setInterval(updateStatusTime, 30000); setInterval(updateDynamicMood, 600000);
+
+  // ========== 初始化 ==========
+  renderNudgeUI();
+  autoLoad();
+  dailyDreamMood();
+  startAutoSend();
+  scheduleNextCall();
+  refreshAllAvatars();
+  updateHeaderMoodDisplay();
+  setupCustomSoundUpload();
+  initClickEffects();
+  scrollBottom();
+  msgInput.focus();
+  if (lockPassword) showLockScreen();
+  
+  // 音乐进度更新
+  setInterval(() => {
+    if (musicAudio && musicPlaying && musicAudio.duration) {
+      const percent = (musicAudio.currentTime / musicAudio.duration) * 100;
+      if ($('musicProgressFill')) $('musicProgressFill').style.width = percent + '%';
+      if ($('musicCurrentTime')) $('musicCurrentTime').textContent = formatTime(Math.floor(musicAudio.currentTime));
+      if ($('musicDuration')) $('musicDuration').textContent = formatTime(Math.floor(musicAudio.duration));
+    }
+  }, 500);
+  
+})();
+</script>
+</body>
+</html>
